@@ -2,6 +2,15 @@
 
 **Version 1.4.1** · Standalone custom dashboard card for temperature, humidity and humidity-based ventilation recommendations.
 
+
+
+## Screenshots
+
+### Dashboard example
+
+![Klima Card Dashboard](klima-dashboard.png)
+
+
 ## Deutsch
 
 Die Klima Card kombiniert Raumtemperatur, einen farbigen Luftfeuchtigkeitsbalken und eine optionale Lüftungsempfehlung. Sie benötigt keine zusätzlichen Custom Cards (Button Card, Card Mod usw.) und keine Template-Helfer. Der grafische Einstellungseditor ist derzeit auf Deutsch.
