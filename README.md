@@ -4,11 +4,27 @@
 
 ## Screenshots
 
-### Dashboard
+### Dashboard examples
 
-![Klima Card Dashboard](klima%20card.png)
+<p align="center">
+  <img src="klima%20card.png" width="48%">
+  <img src="klima%20card2.png" width="48%">
+</p>
 
-![Klima Card Configuration](klima%20card2.png)
+### Visual configuration editor
+
+Configure your Klima Card directly in Home Assistant.
+No YAML editing required.
+
+<p align="center">
+  <img src="klimasetting1.png" width="48%">
+  <img src="klimasetting2.png" width="48%">
+</p>
+
+<p align="center">
+  <img src="klimasetting3.png" width="48%">
+  <img src="klimasetting4.png" width="48%">
+</p>
 
 ## Deutsch
 
