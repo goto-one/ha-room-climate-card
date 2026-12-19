@@ -1,3 +1,9 @@
+<p align="center">
+  <img src="logo.png" width="128">
+</p>
+
+<h1 align="center">Room Climate Card</h1>
+
 # Room Climate Card for Home Assistant
 
 **Version 1.4.2** · A lightweight, standalone dashboard card for room temperature, relative humidity and moisture-based ventilation advice.
