@@ -1,5 +1,14 @@
 # Room Climate Card – Changelog
 
+## 1.5.0
+
+- Seven embedded languages: German, English, French, Spanish, Italian, Dutch and Polish.
+- Automatic Home Assistant language detection, regional locale support and English fallback.
+- Per-card language selection in the visual editor (`language: auto` or a language code).
+- Localized card-owned editor labels, hints, accessibility labels, status messages, tooltips and icon suggestions.
+- Preserve explicit user-defined room names and ventilation texts; restore translated default ventilation texts with one button.
+- No changes to sensor calculations, thresholds, styling or resource filename. Both existing card types remain supported.
+
 ## 1.4.2
 
 - Renamed the project and card picker entry to Room Climate Card.

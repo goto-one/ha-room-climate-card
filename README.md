@@ -1,12 +1,10 @@
 <p align="center">
-  <img src="icon.png" width="128">
+  <img src="https://raw.githubusercontent.com/goto-one/ha-room-climate-card/main/icon.png" width="128" alt="Room Climate Card logo">
 </p>
-
-<h1 align="center">Room Climate Card</h1>
 
 # Room Climate Card for Home Assistant
 
-**Version 1.4.2** · A lightweight, standalone dashboard card for room temperature, relative humidity and moisture-based ventilation advice.
+**Version 1.5.0** · A lightweight, standalone dashboard card for room temperature, relative humidity and moisture-based ventilation advice.
 
 [English](#english) · [Deutsch](#deutsch) · [Screenshots](#screenshots) · [Changelog](CHANGELOG.md)
 
@@ -34,7 +32,11 @@ Configure Room Climate Card directly in Home Assistant. No YAML editing required
 
 ## English
 
-Room Climate Card brings the indoor climate of each room together in a compact card. No additional custom cards, external JavaScript libraries or template helpers are required. Everything runs locally in the Home Assistant frontend. The visual configuration editor is currently in German; ventilation labels can be customized.
+Room Climate Card brings the indoor climate of each room together in a compact card. No additional custom cards, external JavaScript libraries or template helpers are required. Everything runs locally in the Home Assistant frontend. The card and visual editor support seven languages: English, German, French, Spanish, Italian, Dutch and Polish.
+
+### Languages
+
+In the visual editor, choose **Language** in **Room and sensors**. `language: auto` (default) follows Home Assistant's language; unsupported languages fall back to English. Choose `de`, `en`, `fr`, `es`, `it`, `nl` or `pl` to override the language for a single card. All card-owned labels, hints, default ventilation messages and tooltips are translated locally. Native Home Assistant picker controls may still use the Home Assistant interface language. Explicitly saved room names and ventilation messages are kept as entered, even if they match a previous default. Use **Restore default ventilation texts** to remove overrides and activate translated defaults. Numeric formatting is unchanged.
 
 ### Features
 
@@ -60,7 +62,7 @@ If you are switching from a manual installation to HACS, make sure only one reso
 ### Manual installation (without HACS)
 
 1. Download `klima-card.js` from the [release](https://github.com/goto-one/ha-room-climate-card/releases) or the repository. Copy it to `/config/www/klima-card.js`. Creating the `www` directory for the first time may require a Home Assistant restart.
-2. In Settings > Dashboards > Resources, register `/local/klima-card.js?v=1.4.2` as a JavaScript module. Enable advanced mode if necessary. If resources are managed in YAML, register the module there instead.
+2. In Settings > Dashboards > Resources, register `/local/klima-card.js?v=1.5.0` as a JavaScript module. Enable advanced mode if necessary. If resources are managed in YAML, register the module there instead.
 3. Reload your browser and add Room Climate Card.
 
 ### Example YAML
@@ -70,6 +72,7 @@ Replace the example entity IDs with your own sensor IDs.
 ```yaml
 type: custom:room-climate-card
 name: Living room
+language: auto
 temperature_entity: sensor.living_room_temperature
 humidity_entity: sensor.living_room_humidity
 outdoor_temperature_entity: sensor.outdoor_temperature
@@ -96,7 +99,11 @@ The comparison is a simplified estimate of the potential to reduce moisture, not
 
 ## Deutsch
 
-Die Room Climate Card zeigt Raumtemperatur, relative Luftfeuchte und eine optionale feuchtebezogene Lüftungsempfehlung in einer kompakten Karte. Zusätzliche Custom Cards, externe JavaScript-Bibliotheken und Template-Helfer sind nicht erforderlich. Der grafische Editor ist auf Deutsch; Lüftungstexte sind frei einstellbar.
+Die Room Climate Card zeigt Raumtemperatur, relative Luftfeuchte und eine optionale feuchtebezogene Lüftungsempfehlung in einer kompakten Karte. Zusätzliche Custom Cards, externe JavaScript-Bibliotheken und Template-Helfer sind nicht erforderlich. Karte und grafischer Editor unterstützen sieben Sprachen: Deutsch, Englisch, Französisch, Spanisch, Italienisch, Niederländisch und Polnisch.
+
+### Sprachen
+
+Im grafischen Editor unter **Raum und Sensoren → Sprache** lässt sich die Sprache einstellen. `language: auto` (Standard) übernimmt die Home-Assistant-Sprache; nicht unterstützte Sprachen fallen auf Englisch zurück. Alternativ `de`, `en`, `fr`, `es`, `it`, `nl` oder `pl` pro Karte festlegen. Karteneigene Beschriftungen, Hilfetexte, Standard-Lüftungstexte und Tooltips werden lokal übersetzt. Die eingebauten Home-Assistant-Auswahldialoge können weiterhin die HA-Oberflächensprache verwenden. Explizit gespeicherte Raumnamen und Lüftungstexte bleiben unverändert, auch wenn sie einem früheren Standard entsprechen. Mit **Standard-Lüftungstexte wiederherstellen** werden eigene Texte entfernt und die übersetzten Standardtexte aktiviert. Zahlenformatierung bleibt unverändert.
 
 ### Funktionen
 
@@ -121,7 +128,7 @@ Falls du bereits die manuell installierte Karte verwendest, stelle sicher, dass 
 ### Manuelle Installation (ohne HACS)
 
 1. `klima-card.js` aus diesem Repository oder dem [Release](https://github.com/goto-one/ha-room-climate-card/releases) herunterladen und nach `/config/www/klima-card.js` kopieren. Falls `www` neu angelegt wird, kann ein Neustart erforderlich sein.
-2. Unter Einstellungen > Dashboards > Ressourcen `/local/klima-card.js?v=1.4.2` als JavaScript-Modul hinzufügen. Ggf. den erweiterten Modus aktivieren. Wenn Ressourcen per YAML verwaltet werden, stattdessen dort eintragen.
+2. Unter Einstellungen > Dashboards > Ressourcen `/local/klima-card.js?v=1.5.0` als JavaScript-Modul hinzufügen. Ggf. den erweiterten Modus aktivieren. Wenn Ressourcen per YAML verwaltet werden, stattdessen dort eintragen.
 3. Den Browser neu laden und die Karte hinzufügen.
 
 Ein YAML-Beispiel steht im englischen Abschnitt. Die Entitäts-IDs sind Platzhalter; sie müssen durch die eigenen Sensoren ersetzt werden.
@@ -140,4 +147,4 @@ Die Berechnung ist eine vereinfachte Einschätzung des Entfeuchtungspotenzials u
 
 ## Compatibility
 
-The previous 1.4.1 version has been used in a real Home Assistant dashboard by the original user. Version 1.4.2 is a branding and compatibility update; its real Home Assistant and HACS installation still needs verification. See [CHANGELOG.md](CHANGELOG.md) for version history.
+The previous 1.4.1 version has been used in a real Home Assistant dashboard by the original user. Version 1.5.0 adds local translations and a language selector. The new version needs verification on a real Home Assistant installation. The existing card types, sensor calculation, appearance settings and HACS filename remain unchanged. See [CHANGELOG.md](CHANGELOG.md) for version history.

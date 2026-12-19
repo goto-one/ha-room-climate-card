@@ -1,7 +1,7 @@
-/* Room Climate Card 1.4.2 - standalone Home Assistant dashboard card, no additional custom card dependencies. */
+/* Room Climate Card 1.5.0 - standalone Home Assistant dashboard card, no additional custom card dependencies. */
 (() => {
   'use strict';
-  const VERSION = '1.4.2';
+  const VERSION = '1.5.0';
   const CARD_TYPE = 'room-climate-card';
   const LEGACY_CARD_TYPE = 'klima-card';
   const EDITOR_TYPE = 'room-climate-card-editor';
@@ -16,7 +16,7 @@
     { from: 75, color: '#8a2be2' },
   ]);
   const DEFAULTS = Object.freeze({
-    type: `custom:${CARD_TYPE}`, name: 'Klima',
+    type: `custom:${CARD_TYPE}`, name: 'Klima', language: 'auto',
     temperature_entity: '', humidity_entity: '',
     outdoor_temperature_entity: '', outdoor_humidity_entity: '',
     show_ventilation: true, show_absolute_humidity: false,
@@ -36,6 +36,149 @@
     ventilation_no_text: 'Lüften nicht notwendig',
     ventilation_unknown_text: 'Status unbekannt',
   });
+  // All card-owned strings are embedded; no external locale files or network requests.
+  const LANGUAGES = ['de','en','fr','es','it','nl','pl'];
+  const TRANSLATIONS = Object.freeze({
+    "Sprache": ["Language", "Langue", "Idioma", "Lingua", "Taal", "Język"],
+    "Automatisch (Home Assistant)": ["Automatic (Home Assistant)", "Automatique (Home Assistant)", "Automático (Home Assistant)", "Automatico (Home Assistant)", "Automatisch (Home Assistant)", "Automatycznie (Home Assistant)"],
+    "Raum und Sensoren": ["Room and sensors", "Pièce et capteurs", "Habitación y sensores", "Stanza e sensori", "Ruimte en sensoren", "Pomieszczenie i czujniki"],
+    "Raumname": ["Room name", "Nom de la pièce", "Nombre de la habitación", "Nome della stanza", "Naam van de ruimte", "Nazwa pomieszczenia"],
+    "Wähle die beiden Sensoren für diesen Raum. Tippen auf die Temperatur oder den Balken öffnet die Sensorinformationen.": ["Select both sensors for this room. Tap the temperature or bar to open the sensor details.", "Sélectionnez les deux capteurs de cette pièce. Touchez la température ou la barre pour afficher les détails du capteur.", "Selecciona los dos sensores de la habitación. Pulsa la temperatura o la barra para abrir los detalles del sensor.", "Seleziona entrambi i sensori della stanza. Tocca la temperatura o la barra per aprire i dettagli del sensore.", "Selecteer beide sensoren voor deze ruimte. Tik op de temperatuur of balk om de sensorgegevens te openen.", "Wybierz oba czujniki dla tego pomieszczenia. Dotknij temperatury lub paska, aby otworzyć szczegóły czujnika."],
+    "Lüftungsempfehlung": ["Ventilation advice", "Conseil d'aération", "Recomendación de ventilación", "Consiglio di aerazione", "Ventilatieadvies", "Zalecenie wietrzenia"],
+    "Lüftungsempfehlung anzeigen": ["Show ventilation advice", "Afficher le conseil d'aération", "Mostrar recomendación de ventilación", "Mostra consiglio di aerazione", "Ventilatieadvies tonen", "Pokaż zalecenie wietrzenia"],
+    "Schwellwert der Raumluftfeuchtigkeit (%)": ["Indoor humidity threshold (%)", "Seuil d'humidité intérieure (%)", "Umbral de humedad interior (%)", "Soglia di umidità interna (%)", "Drempelwaarde luchtvochtigheid binnen (%)", "Próg wilgotności wewnętrznej (%)"],
+    "Unterhalb der Schwelle wird Lüften nicht empfohlen. Ab der Schwelle entscheidet der Vergleich der absoluten Feuchte. 0 % deaktiviert die Schwelle.": ["Below the threshold, ventilation is not recommended. At or above it, absolute humidity is compared. 0% disables the threshold.", "Sous le seuil, l'aération n'est pas recommandée. À partir du seuil, l'humidité absolue est comparée. 0 % désactive le seuil.", "Por debajo del umbral no se recomienda ventilar. A partir del umbral se compara la humedad absoluta. El 0 % desactiva el umbral.", "Sotto la soglia non è consigliato aerare. A partire dalla soglia si confronta l'umidità assoluta. Lo 0% disattiva la soglia.", "Onder de drempel wordt ventileren niet aanbevolen. Vanaf de drempel wordt de absolute luchtvochtigheid vergeleken. 0% schakelt de drempel uit.", "Poniżej progu wietrzenie nie jest zalecane. Od progu porównywana jest wilgotność bezwzględna. 0% wyłącza próg."],
+    "Mindestdifferenz der absoluten Feuchte (g/m³)": ["Minimum absolute humidity difference (g/m³)", "Écart minimal d'humidité absolue (g/m³)", "Diferencia mínima de humedad absoluta (g/m³)", "Differenza minima di umidità assoluta (g/m³)", "Minimaal verschil in absolute luchtvochtigheid (g/m³)", "Minimalna różnica wilgotności bezwzględnej (g/m³)"],
+    "Ab der Schwelle wird Lüften empfohlen, wenn die absolute Feuchte innen die Außenfeuchte um mehr als diesen Wert übersteigt. 0 = direkter Vergleich; 0,5 vermeidet sehr kleine Unterschiede. Keine Helfer erforderlich.": ["At or above the threshold, ventilation is recommended if indoor absolute humidity exceeds outdoor humidity by more than this value. 0 = direct comparison; 0.5 avoids very small differences. No helpers needed.", "À partir du seuil, l'aération est recommandée si l'humidité absolue intérieure dépasse celle de l'extérieur de plus de cette valeur. 0 = comparaison directe ; 0,5 évite les très petits écarts. Aucun assistant requis.", "A partir del umbral, se recomienda ventilar si la humedad absoluta interior supera a la exterior en más de este valor. 0 = comparación directa; 0,5 evita diferencias muy pequeñas. No requiere ayudantes.", "A partire dalla soglia, si consiglia di aerare se l'umidità assoluta interna supera quella esterna di più di questo valore. 0 = confronto diretto; 0,5 evita differenze minime. Non servono aiutanti.", "Vanaf de drempel wordt ventileren aanbevolen als de absolute luchtvochtigheid binnen meer dan deze waarde hoger is dan buiten. 0 = directe vergelijking; 0,5 voorkomt zeer kleine verschillen. Geen helpers nodig.", "Od progu wietrzenie jest zalecane, jeśli wilgotność bezwzględna wewnątrz przewyższa zewnętrzną o więcej niż tę wartość. 0 = bezpośrednie porównanie; 0,5 pomija bardzo małe różnice. Bez encji pomocniczych."],
+    "Absolute Feuchte innen / außen zusätzlich anzeigen": ["Also show indoor / outdoor absolute humidity", "Afficher aussi l'humidité absolue intérieure / extérieure", "Mostrar también la humedad absoluta interior / exterior", "Mostra anche l'umidità assoluta interna / esterna", "Ook absolute luchtvochtigheid binnen / buiten tonen", "Pokaż także wilgotność bezwzględną wewnątrz / na zewnątrz"],
+    "Text: Lüften empfohlen": ["Text: ventilation recommended", "Texte : aération recommandée", "Texto: se recomienda ventilar", "Testo: aerazione consigliata", "Tekst: ventileren aanbevolen", "Tekst: zalecane wietrzenie"],
+    "Text: Lüften nicht notwendig": ["Text: ventilation not necessary", "Texte : aération non nécessaire", "Texto: no es necesario ventilar", "Testo: aerazione non necessaria", "Tekst: ventileren niet nodig", "Tekst: wietrzenie nie jest konieczne"],
+    "Text: Status unbekannt": ["Text: status unknown", "Texte : état inconnu", "Texto: estado desconocido", "Testo: stato sconosciuto", "Tekst: status onbekend", "Tekst: stan nieznany"],
+    "Farbe: Lüften empfohlen": ["Color: ventilation recommended", "Couleur : aération recommandée", "Color: se recomienda ventilar", "Colore: aerazione consigliata", "Kleur: ventileren aanbevolen", "Kolor: zalecane wietrzenie"],
+    "Farbe: Lüften nicht notwendig": ["Color: ventilation not necessary", "Couleur : aération non nécessaire", "Color: no es necesario ventilar", "Colore: aerazione non necessaria", "Kleur: ventileren niet nodig", "Kolor: wietrzenie nie jest konieczne"],
+    "Farbe: Status unbekannt": ["Color: status unknown", "Couleur : état inconnu", "Color: estado desconocido", "Colore: stato sconosciuto", "Kleur: status onbekend", "Kolor: stan nieznany"],
+    "Standard-Lüftungstexte wiederherstellen": ["Restore default ventilation texts", "Rétablir les textes d'aération par défaut", "Restaurar textos de ventilación predeterminados", "Ripristina i testi di aerazione predefiniti", "Standaardteksten ventilatie herstellen", "Przywróć domyślne teksty wietrzenia"],
+    "Eigene Texte bleiben in jeder Sprache erhalten. Standardtexte werden automatisch übersetzt.": ["Custom texts are kept in every language. Default texts are translated automatically.", "Les textes personnalisés sont conservés dans toutes les langues. Les textes par défaut sont traduits automatiquement.", "Los textos personalizados se conservan en todos los idiomas. Los textos predeterminados se traducen automáticamente.", "I testi personalizzati restano invariati in ogni lingua. I testi predefiniti vengono tradotti automaticamente.", "Eigen teksten blijven in elke taal behouden. Standaardteksten worden automatisch vertaald.", "Własne teksty pozostają bez zmian w każdym języku. Teksty domyślne są tłumaczone automatycznie."],
+    "Luftfeuchtigkeit – Farbbewertung": ["Humidity – color evaluation", "Humidité – évaluation par couleur", "Humedad – evaluación por colores", "Umidità – valutazione per colore", "Luchtvochtigheid – kleurbeoordeling", "Wilgotność – ocena kolorystyczna"],
+    "Farbmodus": ["Color mode", "Mode de couleur", "Modo de color", "Modalità colore", "Kleurmodus", "Tryb kolorów"],
+    "Feste Bewertungsstufen": ["Fixed color thresholds", "Seuils de couleur fixes", "Umbrales de color fijos", "Soglie di colore fisse", "Vaste kleurdrempels", "Stałe progi kolorów"],
+    "Fließender Farbwechsel (3 Farben, ab Startwert)": ["Smooth color transition (3 colors, from start value)", "Transition progressive (3 couleurs, à partir du seuil initial)", "Transición suave (3 colores, desde el valor inicial)", "Transizione graduale (3 colori, dal valore iniziale)", "Vloeiende kleurovergang (3 kleuren, vanaf startwaarde)", "Płynne przejście (3 kolory, od wartości początkowej)"],
+    "Grundfarbe (unterhalb der ersten Stufe)": ["Base color (below first threshold)", "Couleur de base (sous le premier seuil)", "Color base (por debajo del primer umbral)", "Colore base (sotto la prima soglia)", "Basiskleur (onder eerste drempel)", "Kolor bazowy (poniżej pierwszego progu)"],
+    "Ab (%)": ["From (%)", "À partir de (%)", "Desde (%)", "Da (%)", "Vanaf (%)", "Od (%)"],
+    "Farbe": ["Color", "Couleur", "Color", "Colore", "Kleur", "Kolor"],
+    "+ Stufe hinzufügen": ["+ Add threshold", "+ Ajouter un seuil", "+ Añadir umbral", "+ Aggiungi soglia", "+ Drempel toevoegen", "+ Dodaj próg"],
+    "Standardwerte": ["Defaults", "Valeurs par défaut", "Valores predeterminados", "Valori predefiniti", "Standaardwaarden", "Wartości domyślne"],
+    "Die jeweils höchste erreichte Grenze gilt. Grenzen können beliebig angeordnet, hinzugefügt oder entfernt werden.": ["The highest reached threshold applies. Thresholds can be reordered, added or removed.", "Le seuil le plus élevé atteint s'applique. Les seuils peuvent être réordonnés, ajoutés ou supprimés.", "Se aplica el umbral más alto alcanzado. Los umbrales se pueden reordenar, añadir o eliminar.", "Si applica la soglia più alta raggiunta. Le soglie si possono riordinare, aggiungere o eliminare.", "De hoogste bereikte drempel geldt. Drempels kunnen worden herschikt, toegevoegd of verwijderd.", "Obowiązuje najwyższy osiągnięty próg. Progi można dowolnie porządkować, dodawać i usuwać."],
+    "Startwert (%)": ["Start value (%)", "Valeur initiale (%)", "Valor inicial (%)", "Valore iniziale (%)", "Startwaarde (%)", "Wartość początkowa (%)"],
+    "Mittelwert (%)": ["Middle value (%)", "Valeur intermédiaire (%)", "Valor intermedio (%)", "Valore intermedio (%)", "Middenwaarde (%)", "Wartość pośrednia (%)"],
+    "Endwert (%)": ["End value (%)", "Valeur finale (%)", "Valor final (%)", "Valore finale (%)", "Eindwaarde (%)", "Wartość końcowa (%)"],
+    "Startwert < Mittelwert < Endwert. Zwischen den drei Punkten wird die Farbe des gesamten gefüllten Balkens stufenlos gemischt. Unterhalb gilt die Startfarbe, oberhalb die Endfarbe. Die Lüftungslogik bleibt davon unabhängig.": ["Start < middle < end. Between the three points, the entire filled bar changes color smoothly. Below the start and above the end, the respective color remains constant. Ventilation advice is independent.", "Début < milieu < fin. Entre les trois points, la couleur de toute la partie remplie de la barre évolue progressivement. En dessous et au-dessus, la couleur reste constante. Le conseil d'aération est indépendant.", "Inicio < medio < fin. Entre los tres puntos cambia suavemente el color de toda la parte llena de la barra. Por debajo y por encima se mantiene el color correspondiente. La recomendación de ventilación es independiente.", "Inizio < centro < fine. Tra i tre punti il colore dell'intera parte piena della barra cambia gradualmente. Prima e dopo rimane costante. Il consiglio di aerazione è indipendente.", "Start < midden < eind. Tussen de drie punten verandert de kleur van de hele gevulde balk geleidelijk. Daaronder en daarboven blijft de kleur constant. Het ventilatieadvies staat hier los van.", "Początek < środek < koniec. Między trzema punktami kolor całej wypełnionej części paska zmienia się płynnie. Poniżej i powyżej kolor pozostaje stały. Zalecenie wietrzenia jest niezależne."],
+    "0 % – Startfarbe": ["0% – start color", "0 % – couleur initiale", "0 % – color inicial", "0% – colore iniziale", "0% – startkleur", "0% – kolor początkowy"],
+    "ab Startwert fließend": ["smooth from start", "progressif dès le début", "gradual desde el inicio", "graduale dall'inizio", "vloeiend vanaf start", "płynnie od początku"],
+    "Vorschau: Luftfeuchtigkeit": ["Preview: humidity", "Aperçu : humidité", "Vista previa: humedad", "Anteprima: umidità", "Voorbeeld: luchtvochtigheid", "Podgląd: wilgotność"],
+    "Standard-Farbpunkte": ["Default color points", "Points de couleur par défaut", "Puntos de color predeterminados", "Punti colore predefiniti", "Standaardkleurpunten", "Domyślne punkty kolorów"],
+    "Darstellung – Hintergrund und Rahmen": ["Appearance – background and border", "Apparence – arrière-plan et bordure", "Apariencia – fondo y borde", "Aspetto – sfondo e bordo", "Weergave – achtergrond en rand", "Wygląd – tło i obramowanie"],
+    "Textfarbe": ["Text color", "Couleur du texte", "Color del texto", "Colore del testo", "Tekstkleur", "Kolor tekstu"],
+    "Hintergrundfarbe": ["Background color", "Couleur d'arrière-plan", "Color de fondo", "Colore di sfondo", "Achtergrondkleur", "Kolor tła"],
+    "Deckkraft Hintergrund": ["Background opacity", "Opacité de l'arrière-plan", "Opacidad del fondo", "Opacità dello sfondo", "Dekking achtergrond", "Krycie tła"],
+    "0 % Deckkraft = vollständig transparent, 100 % = vollständig deckend. Text, Icons und Messwerte bleiben unverändert sichtbar.": ["0% opacity = fully transparent, 100% = fully opaque. Text, icons and readings remain fully visible.", "0 % d'opacité = totalement transparent, 100 % = totalement opaque. Les textes, icônes et mesures restent visibles.", "0 % de opacidad = totalmente transparente, 100 % = totalmente opaco. Los textos, iconos y valores permanecen visibles.", "0% di opacità = completamente trasparente, 100% = completamente opaco. Testi, icone e valori restano visibili.", "0% dekking = volledig transparant, 100% = volledig ondoorzichtig. Tekst, pictogrammen en meetwaarden blijven zichtbaar.", "0% krycia = pełna przezroczystość, 100% = pełne krycie. Tekst, ikony i pomiary pozostają widoczne."],
+    "Rahmenfarbe": ["Border color", "Couleur de bordure", "Color del borde", "Colore del bordo", "Randkleur", "Kolor obramowania"],
+    "Deckkraft Rahmen": ["Border opacity", "Opacité de la bordure", "Opacidad del borde", "Opacità del bordo", "Dekking rand", "Krycie obramowania"],
+    "Rahmenbreite (px)": ["Border width (px)", "Épaisseur de la bordure (px)", "Grosor del borde (px)", "Spessore del bordo (px)", "Randbreedte (px)", "Grubość obramowania (px)"],
+    "Eckenradius (px)": ["Corner radius (px)", "Rayon des angles (px)", "Radio de las esquinas (px)", "Raggio degli angoli (px)", "Hoekradius (px)", "Promień narożników (px)"],
+    "Rahmenbreite 0 = kein Rahmen. Eckenradius 0 = eckige Karte.": ["Border width 0 = no border. Corner radius 0 = square corners.", "Épaisseur 0 = sans bordure. Rayon 0 = angles droits.", "Grosor 0 = sin borde. Radio 0 = esquinas rectas.", "Spessore 0 = nessun bordo. Raggio 0 = angoli retti.", "Randbreedte 0 = geen rand. Hoekradius 0 = rechte hoeken.", "Grubość 0 = brak obramowania. Promień 0 = ostre narożniki."],
+    "Schatten anzeigen": ["Show shadow", "Afficher l'ombre", "Mostrar sombra", "Mostra ombra", "Schaduw tonen", "Pokaż cień"],
+    "Vorschau": ["Preview", "Aperçu", "Vista previa", "Anteprima", "Voorbeeld", "Podgląd"],
+    "Standarddarstellung wiederherstellen": ["Restore default appearance", "Rétablir l'apparence par défaut", "Restaurar apariencia predeterminada", "Ripristina aspetto predefinito", "Standaardweergave herstellen", "Przywróć domyślny wygląd"],
+    "Icons und Farben": ["Icons and colors", "Icônes et couleurs", "Iconos y colores", "Icone e colori", "Pictogrammen en kleuren", "Ikony i kolory"],
+    "Wähle ein Symbol aus den Vorschlägen oder ein beliebiges Home-Assistant-Icon (z. B. mdi:sofa). Die Farben gelten nur für diese Karte.": ["Choose a suggested icon or any Home Assistant icon (e.g. mdi:sofa). Colors apply only to this card.", "Choisissez une icône proposée ou une icône Home Assistant (p. ex. mdi:sofa). Les couleurs ne concernent que cette carte.", "Elige un icono sugerido o cualquier icono de Home Assistant (p. ej., mdi:sofa). Los colores solo se aplican a esta tarjeta.", "Scegli un'icona suggerita o una qualsiasi icona di Home Assistant (es. mdi:sofa). I colori si applicano solo a questa scheda.", "Kies een voorgesteld pictogram of een Home Assistant-pictogram (bijv. mdi:sofa). De kleuren gelden alleen voor deze kaart.", "Wybierz proponowaną ikonę lub dowolną ikonę Home Assistant (np. mdi:sofa). Kolory dotyczą tylko tej karty."],
+    "Standard-Icons und Farben": ["Default icons and colors", "Icônes et couleurs par défaut", "Iconos y colores predeterminados", "Icone e colori predefiniti", "Standaardpictogrammen en kleuren", "Domyślne ikony i kolory"],
+    "Temperatur innen": ["Indoor temperature", "Température intérieure", "Temperatura interior", "Temperatura interna", "Temperatuur binnen", "Temperatura wewnętrzna"],
+    "Luftfeuchtigkeit innen": ["Indoor humidity", "Humidité intérieure", "Humedad interior", "Umidità interna", "Luchtvochtigheid binnen", "Wilgotność wewnętrzna"],
+    "Temperatur außen": ["Outdoor temperature", "Température extérieure", "Temperatura exterior", "Temperatura esterna", "Temperatuur buiten", "Temperatura zewnętrzna"],
+    "Luftfeuchtigkeit außen": ["Outdoor humidity", "Humidité extérieure", "Humedad exterior", "Umidità esterna", "Luchtvochtigheid buiten", "Wilgotność zewnętrzna"],
+    "Startfarbe": ["Start color", "Couleur initiale", "Color inicial", "Colore iniziale", "Startkleur", "Kolor początkowy"],
+    "Mittelfarbe": ["Middle color", "Couleur intermédiaire", "Color intermedio", "Colore intermedio", "Middenkleur", "Kolor pośredni"],
+    "Endfarbe": ["End color", "Couleur finale", "Color final", "Colore finale", "Eindkleur", "Kolor końcowy"],
+    "Farbskala": ["Color scale", "Échelle de couleurs", "Escala de colores", "Scala colori", "Kleurschaal", "Skala kolorów"],
+    "Feuchtigkeit simulieren": ["Simulate humidity", "Simuler l'humidité", "Simular humedad", "Simula umidità", "Luchtvochtigheid simuleren", "Symuluj wilgotność"],
+    "Darstellungsvorschau auf Schachbrettmuster": ["Appearance preview on checkerboard", "Aperçu sur fond quadrillé", "Vista previa sobre fondo cuadriculado", "Anteprima su sfondo a scacchi", "Voorbeeld op schaakbordpatroon", "Podgląd na tle szachownicy"],
+    "Raum-Icon": ["Room icon", "Icône de pièce", "Icono de habitación", "Icona della stanza", "Ruimtepictogram", "Ikona pomieszczenia"],
+    "Farbe des Raum-Icons": ["Room icon color", "Couleur de l'icône de pièce", "Color del icono de habitación", "Colore dell'icona della stanza", "Kleur ruimtepictogram", "Kolor ikony pomieszczenia"],
+    "Raum-Icon Vorschläge": ["Suggested room icons", "Icônes de pièce suggérées", "Iconos de habitación sugeridos", "Icone della stanza suggerite", "Voorgestelde ruimtepictogrammen", "Proponowane ikony pomieszczeń"],
+    "Luftfeuchtigkeits-Icon": ["Humidity icon", "Icône d'humidité", "Icono de humedad", "Icona dell'umidità", "Luchtvochtigheidspictogram", "Ikona wilgotności"],
+    "Farbe des Luftfeuchtigkeits-Icons": ["Humidity icon color", "Couleur de l'icône d'humidité", "Color del icono de humedad", "Colore dell'icona dell'umidità", "Kleur luchtvochtigheidspictogram", "Kolor ikony wilgotności"],
+    "Feuchtigkeits-Icon Vorschläge": ["Suggested humidity icons", "Icônes d'humidité suggérées", "Iconos de humedad sugeridos", "Icone dell'umidità suggerite", "Voorgestelde luchtvochtigheidspictogrammen", "Proponowane ikony wilgotności"],
+    "Temperatur": ["Temperature", "Température", "Temperatura", "Temperatura", "Temperatuur", "Temperatura"],
+    "Wohnen": ["Living room", "Salon", "Salón", "Soggiorno", "Woonkamer", "Salon"],
+    "Schlafen": ["Bedroom", "Chambre", "Dormitorio", "Camera da letto", "Slaapkamer", "Sypialnia"],
+    "Bad": ["Bathroom", "Salle de bains", "Baño", "Bagno", "Badkamer", "Łazienka"],
+    "Küche": ["Kitchen", "Cuisine", "Cocina", "Cucina", "Keuken", "Kuchnia"],
+    "Büro": ["Office", "Bureau", "Despacho", "Ufficio", "Kantoor", "Biuro"],
+    "Flur": ["Hallway", "Couloir", "Pasillo", "Corridoio", "Hal", "Korytarz"],
+    "Keller": ["Basement", "Cave", "Sótano", "Cantina", "Kelder", "Piwnica"],
+    "Außen": ["Outside", "Extérieur", "Exterior", "Esterno", "Buiten", "Na zewnątrz"],
+    "Garage": ["Garage", "Garage", "Garaje", "Garage", "Garage", "Garaż"],
+    "Kinderzimmer": ["Children's room", "Chambre d'enfant", "Habitación infantil", "Camera dei bambini", "Kinderkamer", "Pokój dziecięcy"],
+    "Feuchte": ["Humidity", "Humidité", "Humedad", "Umidità", "Vochtigheid", "Wilgotność"],
+    "Tropfen": ["Drop", "Goutte", "Gota", "Goccia", "Druppel", "Kropla"],
+    "Kontur": ["Outline", "Contour", "Contorno", "Contorno", "Omtrek", "Kontur"],
+    "Wasser / Temperatur": ["Water / temperature", "Eau / température", "Agua / temperatura", "Acqua / temperatura", "Water / temperatuur", "Woda / temperatura"],
+    "Entität auswählen …": ["Select entity …", "Sélectionner une entité …", "Seleccionar entidad …", "Seleziona entità …", "Entiteit selecteren …", "Wybierz encję …"],
+    "Passende Sensoren": ["Matching sensors", "Capteurs correspondants", "Sensores coincidentes", "Sensori corrispondenti", "Passende sensoren", "Pasujące czujniki"],
+    "Weitere Entitäten": ["Other entities", "Autres entités", "Otras entidades", "Altre entità", "Overige entiteiten", "Pozostałe encje"],
+    "{value} (nicht in der Liste)": ["{value} (not in list)", "{value} (hors liste)", "{value} (no está en la lista)", "{value} (non in elenco)", "{value} (niet in de lijst)", "{value} (brak na liście)"],
+    "Stufe {n}: ab Prozent": ["Threshold {n}: from percent", "Seuil {n} : à partir de (%)", "Umbral {n}: desde (%)", "Soglia {n}: da (%)", "Drempel {n}: vanaf (%)", "Próg {n}: od (%)"],
+    "Stufe {n}: Farbe": ["Threshold {n}: color", "Seuil {n} : couleur", "Umbral {n}: color", "Soglia {n}: colore", "Drempel {n}: kleur", "Próg {n}: kolor"],
+    "Stufe {n} entfernen": ["Remove threshold {n}", "Supprimer le seuil {n}", "Eliminar umbral {n}", "Rimuovi soglia {n}", "Drempel {n} verwijderen", "Usuń próg {n}"],
+    "Klima": ["Climate", "Climat", "Clima", "Clima", "Klimaat", "Klimat"],
+    "Luftfeuchtigkeit": ["Humidity", "Humidité", "Humedad", "Umidità", "Luchtvochtigheid", "Wilgotność"],
+    "Lüften empfohlen": ["Ventilation recommended", "Aération recommandée", "Se recomienda ventilar", "Aerazione consigliata", "Ventileren aanbevolen", "Zalecane wietrzenie"],
+    "Lüften nicht notwendig": ["Ventilation not necessary", "Aération non nécessaire", "No es necesario ventilar", "Aerazione non necessaria", "Ventileren niet nodig", "Wietrzenie nie jest konieczne"],
+    "Status unbekannt": ["Status unknown", "État inconnu", "Estado desconocido", "Stato sconosciuto", "Status onbekend", "Stan nieznany"],
+    "Innen {indoor} · Außen {outdoor} g/m³": ["Indoor {indoor} · Outdoor {outdoor} g/m³", "Int. {indoor} · Ext. {outdoor} g/m³", "Int. {indoor} · Ext. {outdoor} g/m³", "Int. {indoor} · Est. {outdoor} g/m³", "Binnen {indoor} · Buiten {outdoor} g/m³", "Wew. {indoor} · Zew. {outdoor} g/m³"],
+    "Raumluftfeuchtigkeit {rh} % liegt unter dem Schwellwert von {threshold} %. Keine feuchtebedingte Lüftungsempfehlung.": ["Indoor humidity {rh}% is below the {threshold}% threshold. No moisture-based ventilation advice.", "L'humidité intérieure de {rh} % est sous le seuil de {threshold} %. Pas de conseil d'aération lié à l'humidité.", "La humedad interior del {rh} % está por debajo del umbral del {threshold} %. No se recomienda ventilar por humedad.", "L'umidità interna del {rh}% è sotto la soglia del {threshold}%. Nessun consiglio di aerazione legato all'umidità.", "De luchtvochtigheid binnen ({rh}%) ligt onder de drempel van {threshold}%. Geen vochtgerelateerd ventilatieadvies.", "Wilgotność wewnętrzna {rh}% jest poniżej progu {threshold}%. Brak zalecenia wietrzenia ze względu na wilgotność."],
+    "Lüftungsempfehlung: Sensor fehlt, ist nicht verfügbar oder hat eine ungeeignete Einheit.": ["Ventilation advice: sensor missing, unavailable or using an unsuitable unit.", "Conseil d'aération : capteur manquant, indisponible ou unité inadaptée.", "Recomendación de ventilación: sensor ausente, no disponible o con una unidad inadecuada.", "Consiglio di aerazione: sensore mancante, non disponibile o con unità non adatta.", "Ventilatieadvies: sensor ontbreekt, is niet beschikbaar of heeft een ongeschikte eenheid.", "Zalecenie wietrzenia: czujnik nie istnieje, jest niedostępny lub ma nieodpowiednią jednostkę."],
+    "Raumluftfeuchtigkeit: {rh} %. Schwellwert: {threshold} %. Absolute Feuchte: innen {indoor} g/m³, außen {outdoor} g/m³. Differenz: {difference} g/m³. Mindestdifferenz: {minimum} g/m³.": ["Indoor humidity: {rh}%. Threshold: {threshold}%. Absolute humidity: indoor {indoor} g/m³, outdoor {outdoor} g/m³. Difference: {difference} g/m³. Minimum difference: {minimum} g/m³.", "Humidité intérieure : {rh} %. Seuil : {threshold} %. Humidité absolue : int. {indoor} g/m³, ext. {outdoor} g/m³. Écart : {difference} g/m³. Écart minimal : {minimum} g/m³.", "Humedad interior: {rh} %. Umbral: {threshold} %. Humedad absoluta: interior {indoor} g/m³, exterior {outdoor} g/m³. Diferencia: {difference} g/m³. Diferencia mínima: {minimum} g/m³.", "Umidità interna: {rh}%. Soglia: {threshold}%. Umidità assoluta: interna {indoor} g/m³, esterna {outdoor} g/m³. Differenza: {difference} g/m³. Differenza minima: {minimum} g/m³.", "Luchtvochtigheid binnen: {rh}%. Drempel: {threshold}%. Absolute luchtvochtigheid: binnen {indoor} g/m³, buiten {outdoor} g/m³. Verschil: {difference} g/m³. Minimaal verschil: {minimum} g/m³.", "Wilgotność wewnętrzna: {rh}%. Próg: {threshold}%. Wilgotność bezwzględna: wew. {indoor} g/m³, zew. {outdoor} g/m³. Różnica: {difference} g/m³. Minimalna różnica: {minimum} g/m³."],
+    "Ungültige Konfiguration": ["Invalid configuration", "Configuration non valide", "Configuración no válida", "Configurazione non valida", "Ongeldige configuratie", "Nieprawidłowa konfiguracja"]
+  });
+  function normalizeLanguage(value) {
+    const base=String(value ?? '').trim().toLowerCase().split(/[-_]/)[0];
+    return LANGUAGES.includes(base) ? base : 'en';
+  }
+  function resolveLanguage(config,hass) {
+    const selected=String(config?.language ?? 'auto').trim().toLowerCase();
+    return selected && selected!=='auto' ? normalizeLanguage(selected) : normalizeLanguage(hass?.language || hass?.locale?.language || 'en');
+  }
+  function translate(lang,key,vars={}) {
+    const i=LANGUAGES.indexOf(lang);
+    const variants=Object.prototype.hasOwnProperty.call(TRANSLATIONS,key) ? TRANSLATIONS[key] : undefined;
+    const text=lang==='de' ? key : (variants?.[i-1] ?? variants?.[0] ?? key);
+    return text.replace(/\{(\w+)\}/g,(token,name)=>Object.prototype.hasOwnProperty.call(vars,name)?String(vars[name]):token);
+  }
+  const VENT_TEXT_KEYS=['ventilation_yes_text','ventilation_no_text','ventilation_unknown_text'];
+  function localizedValue(raw,key,lang) {
+    // Never translate explicit user-entered names or status text, including an empty string.
+    return raw?.[key] == null ? translate(lang,DEFAULTS[key]) : String(raw[key]);
+  }
+  // Capture original static strings once. Updating language does not replace controls or input values.
+  function captureTranslations(root) {
+    const entries=[];
+    const known=k=>Object.prototype.hasOwnProperty.call(TRANSLATIONS,k);
+    const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+    while(walker.nextNode()) {
+      const node=walker.currentNode, raw=node.nodeValue, key=raw.trim();
+      if(node.parentElement?.tagName==='STYLE' || !known(key)) continue;
+      entries.push(lang=>{node.nodeValue=raw.replace(key,()=>translate(lang,key));});
+    }
+    for(const element of root.querySelectorAll('[data-label],[placeholder],[aria-label],[title]')) {
+      for(const attr of ['data-label','placeholder','aria-label','title']) {
+        const key=element.getAttribute(attr);
+        if(key && known(key)) entries.push(lang=>element.setAttribute(attr,translate(lang,key)));
+      }
+    }
+    return entries;
+  }
   const cloneLevels = (levels) => levels.map((level) => ({ ...level }));
   const number = (v) => {
     if (v === null || v === undefined || typeof v === 'boolean' || String(v).trim() === '') return null;
@@ -206,9 +349,10 @@
       this._els['humidity-button'].addEventListener('click', () => moreInfo(this, this._config?.humidity_entity));
     }
     static getConfigElement() { return document.createElement(EDITOR_TYPE); }
-    static getStubConfig() { return { type: `custom:${CARD_TYPE}`, name: 'Klima', temperature_entity: '', humidity_entity: '', outdoor_temperature_entity: '', outdoor_humidity_entity: '', humidity_color_mode: 'gradient' }; }
+    static getStubConfig() { return { type: `custom:${CARD_TYPE}`, language: 'auto', temperature_entity: '', humidity_entity: '', outdoor_temperature_entity: '', outdoor_humidity_entity: '', humidity_color_mode: 'gradient' }; }
     setConfig(config) {
-      if (!config || typeof config !== 'object') throw new Error('Room Climate Card: Ungültige Konfiguration');
+      if (!config || typeof config !== 'object') throw new Error('Room Climate Card: '+translate(resolveLanguage(null,this._hass),'Ungültige Konfiguration'));
+      this._rawConfig = {...config};
       this._config = configWithDefaults(config);
       this._update();
     }
@@ -221,6 +365,8 @@
     _update() {
       if (!this._config) return;
       const c = this._config, e = this._els;
+      const lang=resolveLanguage(c,this._hass), tr=(key,vars)=>translate(lang,key,vars);
+      const name=localizedValue(this._rawConfig,'name',lang);
       applyAppearance(this,c);
       this.style.setProperty('--klima-text', validColor(c.text_color, DEFAULTS.text_color));
       this.style.setProperty('--klima-temp', c.room_icon_color);
@@ -228,13 +374,13 @@
       if (e.roomIcon.getAttribute('icon') !== c.room_icon) e.roomIcon.setAttribute('icon', c.room_icon);
       if (e.humidityIcon.getAttribute('icon') !== c.humidity_icon) e.humidityIcon.setAttribute('icon', c.humidity_icon);
       const t = readTemperature(this._hass, c.temperature_entity), h = readHumidity(this._hass, c.humidity_entity);
-      e.name.textContent = c.name ?? DEFAULTS.name;
-      e.name.title = c.name ?? DEFAULTS.name;
+      e.name.textContent = name;
+      e.name.title = name;
       e.temperature.textContent = t.display;
       e.top.disabled = !c.temperature_entity;
-      e.top.setAttribute('aria-label', `${c.name || 'Klima'}: Temperatur ${t.display}`);
+      e.top.setAttribute('aria-label', `${name || tr('Klima')}: ${tr('Temperatur')} ${t.display}`);
       e['humidity-button'].disabled = !c.humidity_entity;
-      e['humidity-button'].setAttribute('aria-label', `Luftfeuchtigkeit ${h.display}`);
+      e['humidity-button'].setAttribute('aria-label', `${tr('Luftfeuchtigkeit')} ${h.display}`);
       e['bar-right'].textContent = h.display;
       e.fill.style.width = `${h.percent === null ? 0 : clamp(h.percent, 0, 100)}%`;
       e.fill.style.backgroundColor = humidityColor(h.percent, c);
@@ -245,16 +391,16 @@
       const outsideH = readHumidity(this._hass, c.outdoor_humidity_entity);
       const indoor = absoluteHumidity(t.celsius, h.percent), outdoor = absoluteHumidity(outsideT.celsius, outsideH.percent);
       const status = getVentilation(h.percent, indoor, outdoor, c);
-      const statusText = String(c[`ventilation_${status}_text`] ?? DEFAULTS[`ventilation_${status}_text`]);
+      const statusText = localizedValue(this._rawConfig,`ventilation_${status}_text`,lang);
       if (e.vent.textContent !== statusText) e.vent.textContent = statusText;
       e.vent.style.color = validColor(c[`ventilation_${status}_color`], DEFAULTS[`ventilation_${status}_color`]);
       const fmt = (n) => n === null ? '–' : n.toFixed(1);
-      e.absolute.textContent = `Innen ${fmt(indoor)} · Außen ${fmt(outdoor)} g/m³`;
+      e.absolute.textContent = tr('Innen {indoor} · Außen {outdoor} g/m³',{indoor:fmt(indoor),outdoor:fmt(outdoor)});
       e.vent.title = h.percent !== null && h.percent < c.minimum_indoor_humidity
-        ? `Raumluftfeuchtigkeit ${h.percent} % liegt unter dem Schwellwert von ${c.minimum_indoor_humidity} %. Keine feuchtebedingte Lüftungsempfehlung.`
+        ? tr('Raumluftfeuchtigkeit {rh} % liegt unter dem Schwellwert von {threshold} %. Keine feuchtebedingte Lüftungsempfehlung.',{rh:h.percent,threshold:c.minimum_indoor_humidity})
         : indoor === null || outdoor === null
-          ? 'Lüftungsempfehlung: Sensor fehlt, ist nicht verfügbar oder hat eine ungeeignete Einheit.'
-          : `Raumluftfeuchtigkeit: ${h.percent} %. Schwellwert: ${c.minimum_indoor_humidity} %. Absolute Feuchte: innen ${fmt(indoor)} g/m³, außen ${fmt(outdoor)} g/m³. Differenz: ${fmt(indoor-outdoor)} g/m³. Mindestdifferenz: ${c.minimum_difference} g/m³.`;
+          ? tr('Lüftungsempfehlung: Sensor fehlt, ist nicht verfügbar oder hat eine ungeeignete Einheit.')
+          : tr('Raumluftfeuchtigkeit: {rh} %. Schwellwert: {threshold} %. Absolute Feuchte: innen {indoor} g/m³, außen {outdoor} g/m³. Differenz: {difference} g/m³. Mindestdifferenz: {minimum} g/m³.',{rh:h.percent,threshold:c.minimum_indoor_humidity,indoor:fmt(indoor),outdoor:fmt(outdoor),difference:fmt(indoor-outdoor),minimum:c.minimum_difference});
     }
   }
   const EDITOR_TEMPLATE = `
@@ -307,6 +453,7 @@
     </style>
     <div class="editor">
       <fieldset><legend>Raum und Sensoren</legend>
+        <label>Sprache<select data-key="language"><option value="auto">Automatisch (Home Assistant)</option><option value="de">Deutsch</option><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option><option value="it">Italiano</option><option value="nl">Nederlands</option><option value="pl">Polski</option></select></label>
         <label>Raumname<input type="text" data-key="name" placeholder="Wohnen"></label>
         <div data-picker="temperature_entity" data-label="Temperatur innen"></div>
         <div data-picker="humidity_entity" data-label="Luftfeuchtigkeit innen"></div>
@@ -318,13 +465,15 @@
           <div data-picker="outdoor_temperature_entity" data-label="Temperatur außen"></div>
           <div data-picker="outdoor_humidity_entity" data-label="Luftfeuchtigkeit außen"></div>
           <label>Schwellwert der Raumluftfeuchtigkeit (%)<input type="number" data-key="minimum_indoor_humidity" min="0" max="100" step="0.1" inputmode="decimal"></label>
-          <p class="hint">Unterhalb dieses Wertes wird „Lüften nicht notwendig“ angezeigt. Ab dem Schwellwert entscheidet der Vergleich der absoluten Feuchte. 0 % deaktiviert den Schwellwert (wie in Version 1.2.0).</p>
+          <p class="hint">Unterhalb der Schwelle wird Lüften nicht empfohlen. Ab der Schwelle entscheidet der Vergleich der absoluten Feuchte. 0 % deaktiviert die Schwelle.</p>
           <label>Mindestdifferenz der absoluten Feuchte (g/m³)<input type="number" data-key="minimum_difference" min="0" step="0.1" inputmode="decimal"></label>
-          <p class="hint">Ab dem Schwellwert wird Lüften empfohlen, wenn die absolute Feuchte innen um mehr als diesen Wert über der Außenfeuchte liegt. 0 bedeutet direkter Vergleich; 0,5 vermeidet eher sehr kleine Unterschiede. Keine Helfer erforderlich.</p>
+          <p class="hint">Ab der Schwelle wird Lüften empfohlen, wenn die absolute Feuchte innen die Außenfeuchte um mehr als diesen Wert übersteigt. 0 = direkter Vergleich; 0,5 vermeidet sehr kleine Unterschiede. Keine Helfer erforderlich.</p>
           <label class="check"><input type="checkbox" data-key="show_absolute_humidity"> Absolute Feuchte innen / außen zusätzlich anzeigen</label>
           <div class="text-color"><label>Text: Lüften empfohlen<input type="text" data-key="ventilation_yes_text"></label><input type="color" data-key="ventilation_yes_color" aria-label="Farbe: Lüften empfohlen"></div>
           <div class="text-color"><label>Text: Lüften nicht notwendig<input type="text" data-key="ventilation_no_text"></label><input type="color" data-key="ventilation_no_color" aria-label="Farbe: Lüften nicht notwendig"></div>
           <div class="text-color"><label>Text: Status unbekannt<input type="text" data-key="ventilation_unknown_text"></label><input type="color" data-key="ventilation_unknown_color" aria-label="Farbe: Status unbekannt"></div>
+          <p class="hint">Eigene Texte bleiben in jeder Sprache erhalten. Standardtexte werden automatisch übersetzt.</p>
+          <div class="actions"><button type="button" class="reset-vent-texts">Standard-Lüftungstexte wiederherstellen</button></div>
         </div>
       </fieldset>
       <fieldset><legend>Luftfeuchtigkeit – Farbbewertung</legend>
@@ -391,12 +540,14 @@
       super();
       this.attachShadow({ mode:'open' });
       this.shadowRoot.innerHTML = EDITOR_TEMPLATE;
+      this._staticTranslations=captureTranslations(this.shadowRoot);
       this._config = { type: DEFAULTS.type };
       this._pickers = new Map();
       this._iconPickers = new Map();
       this._lastLevelSignature = '';
       this._buildPickers();
       this._buildIconPickers();
+      this.shadowRoot.querySelector('.reset-vent-texts').addEventListener('click',()=>this._emit({},VENT_TEXT_KEYS));
       this.shadowRoot.querySelector('.reset-icons').addEventListener('click', () => this._emit({room_icon:DEFAULTS.room_icon,room_icon_color:DEFAULTS.room_icon_color,humidity_icon:DEFAULTS.humidity_icon,humidity_icon_color:DEFAULTS.humidity_icon_color}));
       this.shadowRoot.querySelector('.reset-appearance').addEventListener('click', () => this._emit(Object.fromEntries(APPEARANCE_KEYS.map(key=>[key,DEFAULTS[key]]))));
       // Preview during dragging; only publish a config change on release.
@@ -422,6 +573,31 @@
     set hass(hass) {
       this._hass = hass;
       for (const picker of [...this._pickers.values(), ...this._iconPickers.values()]) if (picker.native) picker.element.hass = hass;
+      if (resolveLanguage(this._config,hass)!==this._lang) this._sync();
+      else this._syncOptions();
+    }
+    _tr(key,vars) { return translate(this._lang || 'en',key,vars); }
+    _localize(lang) {
+      if(this._lang===lang) return;
+      this._lang=lang;
+      for(const apply of this._staticTranslations) apply(lang);
+      for(const [key,picker] of [...this._pickers,...this._iconPickers]) {
+        const slot=picker.element.closest('[data-picker],[data-icon-picker]');
+        const label=slot.dataset.label;
+        if(picker.native) picker.element.label=label;
+        else picker.element.parentElement.firstChild.nodeValue=label;
+      }
+      for(const picker of this._pickers.values()) if(!picker.native) {
+        for(const option of picker.element.options) {
+          if(option.value==='') option.textContent=this._tr('Entität auswählen …');
+          else if(option.dataset.missing==='true') option.textContent=this._tr('{value} (nicht in der Liste)',{value:option.value});
+        }
+      }
+      for(const button of this.shadowRoot.querySelectorAll('[data-presets] button')) {
+        const name=button.dataset.i18nName;
+        if(name) button.lastChild.nodeValue=this._tr(name);
+      }
+      this._entitySignature=null;
       this._syncOptions();
     }
     _buildPickers() {
@@ -442,7 +618,7 @@
         } else {
           const wrapper = document.createElement('label'); wrapper.textContent = label;
           const select = document.createElement('select'); select.dataset.key = key;
-          const empty = document.createElement('option'); empty.value = ''; empty.textContent = 'Entität auswählen …'; select.append(empty);
+          const empty = document.createElement('option'); empty.value = ''; empty.textContent = this._tr('Entität auswählen …'); select.append(empty);
           wrapper.append(select); slot.append(wrapper);
           this._pickers.set(key,{native:false,element:select});
         }
@@ -472,6 +648,7 @@
         for (const [icon,name] of ICON_PRESETS[key]) {
           const button = document.createElement('button'); button.type='button'; button.dataset.iconValue=icon; button.title=icon; button.setAttribute('aria-pressed','false');
           const symbol = document.createElement('ha-icon'); symbol.setAttribute('icon',icon);
+          button.dataset.i18nName=name;
           button.append(symbol,document.createTextNode(name));
           button.addEventListener('click',()=>this._emit({[key]:icon}));
           presets.append(button);
@@ -482,7 +659,7 @@
       if (!this._hass || !Array.from(this._pickers.values()).some(p => !p.native)) return;
       const entities = Object.entries(this._hass.states || {}).filter(([id]) => id.startsWith('sensor.') || id.startsWith('input_number.'))
         .map(([id,s]) => [id,String(s.attributes?.friendly_name || id),s.attributes?.device_class || '',s.attributes?.unit_of_measurement || ''])
-        .sort((a,b) => a[1].localeCompare(b[1],'de'));
+        .sort((a,b) => a[1].localeCompare(b[1],this._lang || 'en'));
       const signature = JSON.stringify(entities);
       if (signature === this._entitySignature) return;
       this._entitySignature = signature;
@@ -492,9 +669,9 @@
         const rank = (v) => v[2] === kind || (kind === 'temperature' && ['°C','°F','K'].includes(v[3])) || (kind === 'humidity' && v[3] === '%') ? 0 : 1;
         const sorted = [...entities].sort((a,b) => rank(a)-rank(b));
         const frag = document.createDocumentFragment();
-        const empty = document.createElement('option'); empty.value = ''; empty.textContent = 'Entität auswählen …'; frag.append(empty);
-        const matching = document.createElement('optgroup'); matching.label = 'Passende Sensoren';
-        const other = document.createElement('optgroup'); other.label = 'Weitere Entitäten';
+        const empty = document.createElement('option'); empty.value = ''; empty.textContent = this._tr('Entität auswählen …'); frag.append(empty);
+        const matching = document.createElement('optgroup'); matching.label = this._tr('Passende Sensoren');
+        const other = document.createElement('optgroup'); other.label = this._tr('Weitere Entitäten');
         for (const item of sorted) {
           const [id,name] = item;
           const opt = document.createElement('option'); opt.value = id; opt.textContent = `${name} (${id})`;
@@ -508,20 +685,26 @@
     }
     _setSelectValue(select, value) {
       if (value && !Array.from(select.options).some(option => option.value === value)) {
-        const option = document.createElement('option'); option.value = value; option.textContent = `${value} (nicht in der Liste)`; select.append(option);
+        const option = document.createElement('option'); option.value = value; option.dataset.missing='true'; option.textContent = this._tr('{value} (nicht in der Liste)',{value}); select.append(option);
       }
       if (select.value !== value) select.value = value;
     }
-    _emit(patch) {
+    _emit(patch,removeKeys=[]) {
       this._config = { ...this._config, ...patch, type: configType(this._config.type) };
+      for(const key of removeKeys) delete this._config[key];
       this._sync();
       this.dispatchEvent(new CustomEvent('config-changed',{detail:{config:{...this._config}},bubbles:true,composed:true}));
     }
     _sync() {
       this._syncing = true;
       const c = configWithDefaults(this._config);
+      this._localize(resolveLanguage(this._config,this._hass));
+      const langSelect=this.shadowRoot.querySelector('[data-key="language"]');
+      const selected=String(this._config.language ?? 'auto').trim().toLowerCase();
+      langSelect.value=selected && selected!=='auto' ? normalizeLanguage(selected) : 'auto';
       for (const input of this.shadowRoot.querySelectorAll('input[data-key]')) {
-        const key = input.dataset.key, value = c[key];
+        const key = input.dataset.key;
+        const value = key==='name' || VENT_TEXT_KEYS.includes(key) ? localizedValue(this._config,key,this._lang) : c[key];
         if (input.type === 'checkbox') input.checked = !!value;
         else if (input.type === 'color') {
           const hex = this._hex(value,DEFAULTS[key]);
@@ -583,16 +766,16 @@
       return /^#[0-9a-f]{6}$/i.test(ctx.fillStyle) ? ctx.fillStyle : fallback;
     }
     _renderLevels(levels) {
-      const signature = JSON.stringify(levels);
+      const signature = JSON.stringify([this._lang,levels]);
       if (signature === this._lastLevelSignature) return;
       this._lastLevelSignature = signature;
       const list = this.shadowRoot.querySelector('.level-list');
       list.replaceChildren();
       levels.forEach((level,index) => {
         const row = document.createElement('div'); row.className='level';
-        const threshold = document.createElement('input'); threshold.type='number'; threshold.min='0'; threshold.max='100'; threshold.step='0.1'; threshold.value=level.from; threshold.dataset.level=String(index); threshold.dataset.part='from'; threshold.setAttribute('aria-label',`Stufe ${index+1}: ab Prozent`);
-        const color = document.createElement('input'); color.type='color'; color.value=this._hex(level.color); color.dataset.level=String(index); color.dataset.part='color'; color.setAttribute('aria-label',`Stufe ${index+1}: Farbe`);
-        const remove = document.createElement('button'); remove.className='remove'; remove.type='button'; remove.textContent='×'; remove.setAttribute('aria-label',`Stufe ${index+1} entfernen`);
+        const threshold = document.createElement('input'); threshold.type='number'; threshold.min='0'; threshold.max='100'; threshold.step='0.1'; threshold.value=level.from; threshold.dataset.level=String(index); threshold.dataset.part='from'; threshold.setAttribute('aria-label',this._tr('Stufe {n}: ab Prozent',{n:index+1}));
+        const color = document.createElement('input'); color.type='color'; color.value=this._hex(level.color); color.dataset.level=String(index); color.dataset.part='color'; color.setAttribute('aria-label',this._tr('Stufe {n}: Farbe',{n:index+1}));
+        const remove = document.createElement('button'); remove.className='remove'; remove.type='button'; remove.textContent='×'; remove.setAttribute('aria-label',this._tr('Stufe {n} entfernen',{n:index+1}));
         remove.addEventListener('click',()=> {const next=configWithDefaults(this._config).humidity_levels; next.splice(index,1); this._emit({humidity_levels:next});});
         row.append(threshold,color,remove); list.append(row);
       });
