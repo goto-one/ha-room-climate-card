@@ -4,7 +4,11 @@
 
 ## Screenshots
 
+### Dashboard
+
 ![Klima Card Dashboard](klima%20card.png)
+
+![Klima Card Configuration](klima%20card2.png)
 
 ## Deutsch
 
