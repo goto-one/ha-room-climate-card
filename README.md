@@ -2,14 +2,9 @@
 
 **Version 1.4.1** · Standalone custom dashboard card for temperature, humidity and humidity-based ventilation recommendations.
 
-
-
 ## Screenshots
 
-### Dashboard example
-
-![Klima Card Dashboard](klima-dashboard.png)
-
+![Klima Card Dashboard](klima%20card.png)
 
 ## Deutsch
 
