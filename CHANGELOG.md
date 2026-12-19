@@ -1,4 +1,13 @@
-# Changelog
+# Room Climate Card – Changelog
+
+## 1.4.2
+
+- Renamed the project and card picker entry to Room Climate Card.
+- New recommended YAML type: `custom:room-climate-card`.
+- Existing `custom:klima-card` configurations remain supported, including visual editor changes.
+- Kept `klima-card.js` and all existing configuration keys unchanged for resource and HACS update compatibility.
+- Updated bilingual documentation, repository links and screenshot references.
+- No changes to humidity calculations, ventilation thresholds or card appearance.
 
 ## 1.4.1
 

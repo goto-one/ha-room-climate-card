@@ -1,7 +1,13 @@
-/* Klima Card 1.4.1 - standalone Home Assistant Lovelace card, no dependencies. */
+/* Room Climate Card 1.4.2 - standalone Home Assistant dashboard card, no additional custom card dependencies. */
 (() => {
   'use strict';
-  const VERSION = '1.4.1';
+  const VERSION = '1.4.2';
+  const CARD_TYPE = 'room-climate-card';
+  const LEGACY_CARD_TYPE = 'klima-card';
+  const EDITOR_TYPE = 'room-climate-card-editor';
+  const LEGACY_EDITOR_TYPE = 'klima-card-editor';
+  // Keep the historical script filename, configuration keys and CSS variables for compatibility.
+  const configType = (type) => type === `custom:${LEGACY_CARD_TYPE}` ? `custom:${LEGACY_CARD_TYPE}` : `custom:${CARD_TYPE}`;
   const DEFAULT_LEVELS = Object.freeze([
     { from: 50, color: '#228b22' },
     { from: 60, color: '#ffa500' },
@@ -10,7 +16,7 @@
     { from: 75, color: '#8a2be2' },
   ]);
   const DEFAULTS = Object.freeze({
-    type: 'custom:klima-card', name: 'Klima',
+    type: `custom:${CARD_TYPE}`, name: 'Klima',
     temperature_entity: '', humidity_entity: '',
     outdoor_temperature_entity: '', outdoor_humidity_entity: '',
     show_ventilation: true, show_absolute_humidity: false,
@@ -188,7 +194,7 @@
       <div class="vent" role="status" aria-live="polite"></div>
       <div class="absolute" hidden></div>
     </ha-card>`;
-  class KlimaCard extends HTMLElement {
+  class RoomClimateCard extends HTMLElement {
     constructor() {
       super();
       this.attachShadow({ mode: 'open' });
@@ -199,10 +205,10 @@
       this._els.top.addEventListener('click', () => moreInfo(this, this._config?.temperature_entity));
       this._els['humidity-button'].addEventListener('click', () => moreInfo(this, this._config?.humidity_entity));
     }
-    static getConfigElement() { return document.createElement('klima-card-editor'); }
-    static getStubConfig() { return { type: 'custom:klima-card', name: 'Klima', temperature_entity: '', humidity_entity: '', outdoor_temperature_entity: '', outdoor_humidity_entity: '', humidity_color_mode: 'gradient' }; }
+    static getConfigElement() { return document.createElement(EDITOR_TYPE); }
+    static getStubConfig() { return { type: `custom:${CARD_TYPE}`, name: 'Klima', temperature_entity: '', humidity_entity: '', outdoor_temperature_entity: '', outdoor_humidity_entity: '', humidity_color_mode: 'gradient' }; }
     setConfig(config) {
-      if (!config || typeof config !== 'object') throw new Error('Klima Card: Ungültige Konfiguration');
+      if (!config || typeof config !== 'object') throw new Error('Room Climate Card: Ungültige Konfiguration');
       this._config = configWithDefaults(config);
       this._update();
     }
@@ -380,7 +386,7 @@
   };
   // Native HA entity and icon pickers when already loaded; standalone fallbacks otherwise.
   // The fallback keeps the editor independent of private HA frontend imports.
-  class KlimaCardEditor extends HTMLElement {
+  class RoomClimateCardEditor extends HTMLElement {
     constructor() {
       super();
       this.attachShadow({ mode:'open' });
@@ -412,7 +418,7 @@
       this.shadowRoot.querySelector('.reset-levels').addEventListener('click', () => this._emit({ humidity_base_color:DEFAULTS.humidity_base_color, humidity_levels:cloneLevels(DEFAULT_LEVELS) }));
       this._sync();
     }
-    setConfig(config) { this._config = { type: DEFAULTS.type, ...config }; this._sync(); }
+    setConfig(config) { this._config = { ...config, type: configType(config?.type) }; this._sync(); }
     set hass(hass) {
       this._hass = hass;
       for (const picker of [...this._pickers.values(), ...this._iconPickers.values()]) if (picker.native) picker.element.hass = hass;
@@ -507,7 +513,7 @@
       if (select.value !== value) select.value = value;
     }
     _emit(patch) {
-      this._config = { ...this._config, ...patch, type: DEFAULTS.type };
+      this._config = { ...this._config, ...patch, type: configType(this._config.type) };
       this._sync();
       this.dispatchEvent(new CustomEvent('config-changed',{detail:{config:{...this._config}},bubbles:true,composed:true}));
     }
@@ -638,9 +644,18 @@
       this._emit({humidity_levels:levels});
     }
   }
-  if (!customElements.get('klima-card-editor')) customElements.define('klima-card-editor',KlimaCardEditor);
-  if (!customElements.get('klima-card')) customElements.define('klima-card',KlimaCard);
+  // Backward-compatible aliases. Separate constructors are required by the Custom Elements registry.
+  class LegacyKlimaCard extends RoomClimateCard {
+    static getStubConfig() { return { ...super.getStubConfig(), type: `custom:${LEGACY_CARD_TYPE}` }; }
+  }
+  class LegacyKlimaCardEditor extends RoomClimateCardEditor {
+    constructor() { super(); this._config.type = `custom:${LEGACY_CARD_TYPE}`; }
+  }
+  if (!customElements.get(EDITOR_TYPE)) customElements.define(EDITOR_TYPE,RoomClimateCardEditor);
+  if (!customElements.get(CARD_TYPE)) customElements.define(CARD_TYPE,RoomClimateCard);
+  if (!customElements.get(LEGACY_EDITOR_TYPE)) customElements.define(LEGACY_EDITOR_TYPE,LegacyKlimaCardEditor);
+  if (!customElements.get(LEGACY_CARD_TYPE)) customElements.define(LEGACY_CARD_TYPE,LegacyKlimaCard);
   window.customCards = window.customCards || [];
-  if (!window.customCards.some(card=>card.type==='klima-card')) window.customCards.push({type:'klima-card',name:'Klima Card',description:'Temperatur, farbige Luftfeuchtigkeit und Lüftungsempfehlung ohne Helfer.',preview:true});
-  console.info(`%c KLIMA CARD %c ${VERSION} `,'background:#006400;color:white;font-weight:bold;','background:#444;color:white;');
+  if (!window.customCards.some(card=>card.type===CARD_TYPE)) window.customCards.push({type:CARD_TYPE,name:'Room Climate Card',description:'Room temperature, humidity and moisture-based ventilation advice without template helpers.',preview:true});
+  console.info(`%c ROOM CLIMATE CARD %c ${VERSION} `,'background:#006400;color:white;font-weight:bold;','background:#444;color:white;');
 })();
