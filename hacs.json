@@ -1,4 +1,5 @@
 {
   "name": "Room Climate Card",
-  "filename": "klima-card.js"
+  "filename": "klima-card.js",
+  "render_readme": true
 }

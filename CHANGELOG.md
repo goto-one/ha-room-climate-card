@@ -1,5 +1,13 @@
 # Room Climate Card – Changelog
 
+## 1.5.1
+
+- Separate source files for sensors, moisture calculation, color logic, rendering, editor and translations; consistent documented coding style.
+- Reproducible standalone build, automated engine/reference/browser tests, HACS validation and tagged release workflow.
+- Card name and version header in the visual editor.
+- Updated bilingual configuration guide, examples and real light/dark screenshots.
+- Preserve the existing card types, resource filename, seven languages, configuration keys, calculations and dashboard appearance.
+
 ## 1.5.0
 
 - Seven embedded languages: German, English, French, Spanish, Italian, Dutch and Polish.

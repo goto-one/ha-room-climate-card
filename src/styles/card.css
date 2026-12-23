@@ -1,0 +1,193 @@
+:host
+{
+	display:block;
+	min-width:0;
+	--klima-text:#fff;
+	--klima-temp:#ffa500;
+	--klima-hum:#00bfff;
+}
+
+ha-card
+{
+	display:block;
+	box-sizing:border-box;
+	color:var(--klima-text);
+	background:var(--klima-background,transparent);
+	box-shadow:var(--klima-shadow,0 0 5px black);
+	border:var(--klima-border-width,0px) solid var(--klima-border-color,transparent);
+	border-radius:var(--klima-radius,12px);
+	padding:12px 12px 10px;
+	min-height:118px;
+	overflow:hidden;
+	--ha-card-border-width:var(--klima-border-width,0px);
+	--ha-card-border-color:var(--klima-border-color,transparent);
+	--ha-card-border-radius:var(--klima-radius,12px);
+}
+
+button
+{
+	appearance:none;
+	border:0;
+	background:none;
+	color:inherit;
+	font:inherit;
+	padding:0;
+	margin:0;
+	text-align:left;
+	width:100%;
+	cursor:pointer;
+	box-sizing:border-box;
+}
+
+button:disabled
+{
+	cursor:default;
+	opacity:1;
+}
+
+button:focus-visible
+{
+	outline:2px solid var(--primary-color,#03a9f4);
+	outline-offset:3px;
+	border-radius:4px;
+}
+
+.top
+{
+	display:grid;
+	grid-template-columns:26px minmax(0,1fr) auto;
+	gap:8px;
+	align-items:center;
+	height:30px;
+	margin-bottom:14px;
+}
+
+.top ha-icon
+{
+	color:var(--klima-temp);
+	--mdc-icon-size:20px;
+	width:22px;
+	height:22px;
+	display:flex;
+	align-items:center;
+	justify-content:flex-start;
+}
+
+.name,.temperature
+{
+	font-size:18px;
+	font-weight:700;
+	line-height:20px;
+	white-space:nowrap;
+}
+
+.name
+{
+	min-width:0;
+	overflow:hidden;
+	text-overflow:ellipsis;
+}
+
+.temperature
+{
+	text-align:right;
+}
+
+.humidity-button
+{
+	display:block;
+	height:20px;
+}
+
+.bar
+{
+	display:block;
+	box-sizing:border-box;
+	position:relative;
+	width:100%;
+	height:18px;
+	border-radius:999px;
+	border:1px solid rgba(255,255,255,.16);
+	overflow:hidden;
+}
+
+.fill
+{
+	position:absolute;
+	inset:0 auto 0 0;
+	width:0%;
+	border-radius:999px;
+	transition:width .35s ease,background-color .2s ease;
+	z-index:1;
+}
+
+.bar-left,.bar-right
+{
+	position:absolute;
+	top:50%;
+	transform:translateY(-50%);
+	height:18px;
+	display:flex;
+	align-items:center;
+	z-index:3;
+	pointer-events:none;
+}
+
+.bar-left
+{
+	left:8px;
+	line-height:0;
+}
+
+.bar-left ha-icon
+{
+	--mdc-icon-size:15px;
+	color:var(--klima-hum);
+	filter:drop-shadow(0 0 2px rgba(0,0,0,.9));
+}
+
+.bar-right
+{
+	right:7px;
+	font-size:12px;
+	font-weight:700;
+	line-height:1;
+	color:var(--klima-text);
+	text-shadow:0 0 2px rgba(0,0,0,.9),0 0 4px rgba(0,0,0,.9);
+}
+
+.vent
+{
+	text-align:center;
+	font-size:13px;
+	font-weight:600;
+	line-height:15px;
+	min-height:18px;
+	margin-top:8px;
+	display:flex;
+	align-items:center;
+	justify-content:center;
+}
+
+.absolute
+{
+	text-align:center;
+	font-size:11px;
+	opacity:.8;
+	line-height:15px;
+	margin-top:3px;
+}
+
+[hidden]
+{
+	display:none !important;
+}
+
+@media (prefers-reduced-motion: reduce)
+{
+	.fill
+	{
+		transition:none;
+	}
+
+}

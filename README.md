@@ -1,36 +1,24 @@
-<p align="center">
-  <img src="https://raw.githubusercontent.com/goto-one/ha-room-climate-card/main/icon.png" width="128" alt="Room Climate Card logo">
-</p>
-
 # Room Climate Card for Home Assistant
 
-**Version 1.5.0** · A lightweight, standalone dashboard card for room temperature, relative humidity and moisture-based ventilation advice.
+**Version 1.5.1** · A lightweight, standalone dashboard card for room temperature, relative humidity and moisture-based ventilation advice.
 
 [English](#english) · [Deutsch](#deutsch) · [Screenshots](#screenshots) · [Changelog](CHANGELOG.md)
 
 ## Screenshots
 
-### Dashboard examples
+The same bathroom card in a real Home Assistant dashboard, with identical readings and individual colors for each theme:
 
-<p align="center">
-  <img src="klima%20card.png" width="48%" alt="Room Climate Card dashboard example">
-  <img src="klima%20card2.png" width="48%" alt="Room Climate Card dashboard example 2">
-</p>
+| Light appearance | Dark appearance |
+| --- | --- |
+| ![Room Climate Card in light mode](docs/screenshots/room-light.webp) | ![Room Climate Card in dark mode](docs/screenshots/room-dark.webp) |
 
-### Visual configuration editor
+![Multiple room cards in a real Home Assistant dashboard](docs/screenshots/dashboard-multiple-rooms.webp)
 
-Configure Room Climate Card directly in Home Assistant. No YAML editing required.
-
-<p align="center">
-  <img src="klimasetting1.png" width="48%" alt="Configuration editor – 1">
-  <img src="klimasetting2.png" width="48%" alt="Configuration editor – 2">
-</p>
-<p align="center">
-  <img src="klimasetting3.png" width="48%" alt="Configuration editor – 3">
-  <img src="klimasetting4.png" width="48%" alt="Configuration editor – 4">
-</p>
+[Full screenshot gallery](docs/screenshots/README.md) · [Visual configuration guide (English)](docs/visual-configuration.md) · [Bebilderte Einrichtungsanleitung (Deutsch)](docs/visual-configuration.de.md)
 
 ## English
+
+[Step-by-step illustrated configuration guide](docs/visual-configuration.md) · [Complete YAML examples](examples/README.md) · [Configuration reference](docs/configuration.md)
 
 Room Climate Card brings the indoor climate of each room together in a compact card. No additional custom cards, external JavaScript libraries or template helpers are required. Everything runs locally in the Home Assistant frontend. The card and visual editor support seven languages: English, German, French, Spanish, Italian, Dutch and Polish.
 
@@ -62,7 +50,7 @@ If you are switching from a manual installation to HACS, make sure only one reso
 ### Manual installation (without HACS)
 
 1. Download `klima-card.js` from the [release](https://github.com/goto-one/ha-room-climate-card/releases) or the repository. Copy it to `/config/www/klima-card.js`. Creating the `www` directory for the first time may require a Home Assistant restart.
-2. In Settings > Dashboards > Resources, register `/local/klima-card.js?v=1.5.0` as a JavaScript module. Enable advanced mode if necessary. If resources are managed in YAML, register the module there instead.
+2. In Settings > Dashboards > Resources, register `/local/klima-card.js?v=1.5.1` as a JavaScript module. Enable advanced mode if necessary. If resources are managed in YAML, register the module there instead.
 3. Reload your browser and add Room Climate Card.
 
 ### Example YAML
@@ -99,6 +87,8 @@ The comparison is a simplified estimate of the potential to reduce moisture, not
 
 ## Deutsch
 
+[Bebilderte Schritt-für-Schritt-Anleitung](docs/visual-configuration.de.md) · [Vollständige YAML-Beispiele](examples/README.md) · [Konfigurationsreferenz](docs/configuration.md)
+
 Die Room Climate Card zeigt Raumtemperatur, relative Luftfeuchte und eine optionale feuchtebezogene Lüftungsempfehlung in einer kompakten Karte. Zusätzliche Custom Cards, externe JavaScript-Bibliotheken und Template-Helfer sind nicht erforderlich. Karte und grafischer Editor unterstützen sieben Sprachen: Deutsch, Englisch, Französisch, Spanisch, Italienisch, Niederländisch und Polnisch.
 
 ### Sprachen
@@ -128,10 +118,29 @@ Falls du bereits die manuell installierte Karte verwendest, stelle sicher, dass 
 ### Manuelle Installation (ohne HACS)
 
 1. `klima-card.js` aus diesem Repository oder dem [Release](https://github.com/goto-one/ha-room-climate-card/releases) herunterladen und nach `/config/www/klima-card.js` kopieren. Falls `www` neu angelegt wird, kann ein Neustart erforderlich sein.
-2. Unter Einstellungen > Dashboards > Ressourcen `/local/klima-card.js?v=1.5.0` als JavaScript-Modul hinzufügen. Ggf. den erweiterten Modus aktivieren. Wenn Ressourcen per YAML verwaltet werden, stattdessen dort eintragen.
+2. Unter Einstellungen > Dashboards > Ressourcen `/local/klima-card.js?v=1.5.1` als JavaScript-Modul hinzufügen. Ggf. den erweiterten Modus aktivieren. Wenn Ressourcen per YAML verwaltet werden, stattdessen dort eintragen.
 3. Den Browser neu laden und die Karte hinzufügen.
 
-Ein YAML-Beispiel steht im englischen Abschnitt. Die Entitäts-IDs sind Platzhalter; sie müssen durch die eigenen Sensoren ersetzt werden.
+Beispiel für einen Raum mit Lüftungsempfehlung (Entitäts-IDs ersetzen):
+
+```yaml
+type: custom:room-climate-card
+name: Bad
+language: de
+temperature_entity: sensor.bad_temperatur
+humidity_entity: sensor.bad_luftfeuchtigkeit
+outdoor_temperature_entity: sensor.aussen_temperatur
+outdoor_humidity_entity: sensor.aussen_luftfeuchtigkeit
+room_icon: mdi:shower
+minimum_indoor_humidity: 60
+minimum_difference: 0.5
+humidity_color_mode: gradient
+humidity_gradient_start: 60
+humidity_gradient_middle: 70
+humidity_gradient_end: 80
+```
+
+Weitere Beispiele und alle Einstellungen sind in der [Einrichtungsanleitung](docs/visual-configuration.de.md) beschrieben.
 
 ### Update von Klima Card
 
@@ -145,6 +154,10 @@ Unterhalb der eingestellten Raumfeuchteschwelle wird keine feuchtebedingte Lüft
 
 Die Berechnung ist eine vereinfachte Einschätzung des Entfeuchtungspotenzials und keine umfassende Lüftungs-, Schimmel- oder CO₂-Bewertung. Bei großen Temperaturunterschieden ist ein Vergleich der Mischungsverhältnisse bzw. des Taupunkts physikalisch genauer. Frischluftbedarf wird dadurch nicht bewertet.
 
-## Compatibility
+## Compatibility and development
 
-The previous 1.4.1 version has been used in a real Home Assistant dashboard by the original user. Version 1.5.0 adds local translations and a language selector. The new version needs verification on a real Home Assistant installation. The existing card types, sensor calculation, appearance settings and HACS filename remain unchanged. See [CHANGELOG.md](CHANGELOG.md) for version history.
+Version 1.5.1 is a source and repository refactor of v1.5.0, with a version header in the visual editor. The original sensor calculations, seven languages, styling and both card types are preserved. Automated reference tests compare the new build to v1.5.0; the local browser tests use simulated Home Assistant states and controls. A real HA update test is required before publishing the new version.
+
+The release asset remains `klima-card.js`. Edit `src/`, not the generated asset. See [architecture](docs/ARCHITECTURE.md), [coding style](docs/CODING_STYLE.md), [contributing](CONTRIBUTING.md) and [release process](docs/RELEASING.md). The card can be installed as a custom HACS repository; official catalog inclusion is not claimed.
+
+[MIT License](LICENSE) · [Changelog](CHANGELOG.md)

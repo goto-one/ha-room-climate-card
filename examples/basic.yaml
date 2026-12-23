@@ -1,0 +1,7 @@
+type: custom:room-climate-card
+name: Living room
+language: auto
+temperature_entity: sensor.living_room_temperature
+humidity_entity: sensor.living_room_humidity
+room_icon: mdi:sofa
+show_ventilation: false

@@ -1,0 +1,12 @@
+type: custom:room-climate-card
+name: Bathroom
+language: auto
+temperature_entity: sensor.bathroom_temperature
+humidity_entity: sensor.bathroom_humidity
+outdoor_temperature_entity: sensor.outdoor_temperature
+outdoor_humidity_entity: sensor.outdoor_humidity
+room_icon: mdi:shower
+show_ventilation: true
+show_absolute_humidity: true
+minimum_indoor_humidity: 60
+minimum_difference: 0.5

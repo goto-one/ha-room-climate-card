@@ -1,0 +1,27 @@
+type: custom:room-climate-card
+name: Office
+language: auto
+temperature_entity: sensor.office_temperature
+humidity_entity: sensor.office_humidity
+outdoor_temperature_entity: sensor.outdoor_temperature
+outdoor_humidity_entity: sensor.outdoor_humidity
+room_icon: mdi:desk
+show_ventilation: true
+show_absolute_humidity: true
+minimum_indoor_humidity: 60
+humidity_color_mode: steps
+humidity_base_color: '#006400'
+humidity_levels:
+  - from: 50
+    color: '#228b22'
+  - from: 60
+    color: '#ffa500'
+  - from: 70
+    color: '#ff0000'
+text_color: '#ffffff'
+background_color: '#202020'
+background_opacity: 100
+border_color: '#555555'
+border_width: 1
+border_radius: 12
+show_shadow: false

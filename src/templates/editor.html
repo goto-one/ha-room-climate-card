@@ -1,0 +1,79 @@
+<div class="editor">
+	<div class="editor-header"><strong>Room Climate Card</strong><span class="editor-version" data-version></span></div>
+	<fieldset><legend>Raum und Sensoren</legend>
+		<label>Sprache<select data-key="language"><option value="auto">Automatisch (Home Assistant)</option><option value="de">Deutsch</option><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option><option value="it">Italiano</option><option value="nl">Nederlands</option><option value="pl">Polski</option></select></label>
+		<label>Raumname<input type="text" data-key="name" placeholder="Wohnen"></label>
+		<div data-picker="temperature_entity" data-label="Temperatur innen"></div>
+		<div data-picker="humidity_entity" data-label="Luftfeuchtigkeit innen"></div>
+		<p class="hint">Wähle die beiden Sensoren für diesen Raum. Tippen auf die Temperatur oder den Balken öffnet die Sensorinformationen.</p>
+	</fieldset>
+	<fieldset><legend>Lüftungsempfehlung</legend>
+		<label class="check"><input type="checkbox" data-key="show_ventilation"> Lüftungsempfehlung anzeigen</label>
+		<div class="conditional" style="display:grid;gap:12px">
+			<div data-picker="outdoor_temperature_entity" data-label="Temperatur außen"></div>
+			<div data-picker="outdoor_humidity_entity" data-label="Luftfeuchtigkeit außen"></div>
+			<label>Schwellwert der Raumluftfeuchtigkeit (%)<input type="number" data-key="minimum_indoor_humidity" min="0" max="100" step="0.1" inputmode="decimal"></label>
+			<p class="hint">Unterhalb der Schwelle wird Lüften nicht empfohlen. Ab der Schwelle entscheidet der Vergleich der absoluten Feuchte. 0 % deaktiviert die Schwelle.</p>
+			<label>Mindestdifferenz der absoluten Feuchte (g/m³)<input type="number" data-key="minimum_difference" min="0" step="0.1" inputmode="decimal"></label>
+			<p class="hint">Ab der Schwelle wird Lüften empfohlen, wenn die absolute Feuchte innen die Außenfeuchte um mehr als diesen Wert übersteigt. 0 = direkter Vergleich; 0,5 vermeidet sehr kleine Unterschiede. Keine Helfer erforderlich.</p>
+			<label class="check"><input type="checkbox" data-key="show_absolute_humidity"> Absolute Feuchte innen / außen zusätzlich anzeigen</label>
+			<div class="text-color"><label>Text: Lüften empfohlen<input type="text" data-key="ventilation_yes_text"></label><input type="color" data-key="ventilation_yes_color" aria-label="Farbe: Lüften empfohlen"></div>
+			<div class="text-color"><label>Text: Lüften nicht notwendig<input type="text" data-key="ventilation_no_text"></label><input type="color" data-key="ventilation_no_color" aria-label="Farbe: Lüften nicht notwendig"></div>
+			<div class="text-color"><label>Text: Status unbekannt<input type="text" data-key="ventilation_unknown_text"></label><input type="color" data-key="ventilation_unknown_color" aria-label="Farbe: Status unbekannt"></div>
+			<p class="hint">Eigene Texte bleiben in jeder Sprache erhalten. Standardtexte werden automatisch übersetzt.</p>
+			<div class="actions"><button type="button" class="reset-vent-texts">Standard-Lüftungstexte wiederherstellen</button></div>
+		</div>
+	</fieldset>
+	<fieldset><legend>Luftfeuchtigkeit – Farbbewertung</legend>
+		<label>Farbmodus<select data-key="humidity_color_mode"><option value="steps">Feste Bewertungsstufen</option><option value="gradient">Fließender Farbwechsel (3 Farben, ab Startwert)</option></select></label>
+		<div class="humidity-mode-panel" data-humidity-mode="steps">
+			<div class="color-row"><label for="base-color">Grundfarbe (unterhalb der ersten Stufe)</label><input id="base-color" type="color" data-key="humidity_base_color"></div>
+			<div class="level level-head"><span>Ab (%)</span><span>Farbe</span><span></span></div>
+			<div class="level-list"></div>
+			<div class="actions"><button type="button" class="add-level">+ Stufe hinzufügen</button><button type="button" class="reset-levels">Standardwerte</button></div>
+			<p class="hint">Die jeweils höchste erreichte Grenze gilt. Grenzen können beliebig angeordnet, hinzugefügt oder entfernt werden.</p>
+		</div>
+		<div class="humidity-mode-panel" data-humidity-mode="gradient" hidden>
+			<div class="gradient-point"><label>Startwert (%)<input type="number" min="0" max="100" step="0.1" data-key="humidity_gradient_start"></label><input type="color" aria-label="Startfarbe" data-key="humidity_gradient_start_color"></div>
+			<div class="gradient-point"><label>Mittelwert (%)<input type="number" min="0" max="100" step="0.1" data-key="humidity_gradient_middle"></label><input type="color" aria-label="Mittelfarbe" data-key="humidity_gradient_middle_color"></div>
+			<div class="gradient-point"><label>Endwert (%)<input type="number" min="0" max="100" step="0.1" data-key="humidity_gradient_end"></label><input type="color" aria-label="Endfarbe" data-key="humidity_gradient_end_color"></div>
+			<p class="hint">Startwert &lt; Mittelwert &lt; Endwert. Zwischen den drei Punkten wird die Farbe des gesamten gefüllten Balkens stufenlos gemischt. Unterhalb gilt die Startfarbe, oberhalb die Endfarbe. Die Lüftungslogik bleibt davon unabhängig.</p>
+			<div class="gradient-scale" aria-label="Farbskala"></div><div class="gradient-labels"><span>0 % – Startfarbe</span><span>ab Startwert fließend</span><span>100 %</span></div>
+			<label>Vorschau: Luftfeuchtigkeit <input type="range" min="0" max="100" step="0.1" value="55" class="gradient-test" aria-label="Feuchtigkeit simulieren"></label>
+			<div class="gradient-preview"><span class="gradient-preview-fill"></span><span class="gradient-preview-value"></span></div>
+			<div class="actions"><button type="button" class="reset-gradient">Standard-Farbpunkte</button></div>
+		</div>
+	</fieldset>
+	<fieldset><legend>Darstellung – Hintergrund und Rahmen</legend>
+		<div class="color-row"><label for="text-color">Textfarbe</label><input id="text-color" type="color" data-key="text_color"></div>
+		<div class="color-row"><label for="bg-color">Hintergrundfarbe</label><input id="bg-color" type="color" data-key="background_color"></div>
+		<div class="opacity-field"><label for="bg-opacity">Deckkraft Hintergrund <output data-opacity="background_opacity">0 %</output></label><input id="bg-opacity" type="range" min="0" max="100" step="1" data-key="background_opacity"></div>
+		<p class="hint">0 % Deckkraft = vollständig transparent, 100 % = vollständig deckend. Text, Icons und Messwerte bleiben unverändert sichtbar.</p>
+		<div class="color-row"><label for="border-color">Rahmenfarbe</label><input id="border-color" type="color" data-key="border_color"></div>
+		<div class="opacity-field"><label for="border-opacity">Deckkraft Rahmen <output data-opacity="border_opacity">100 %</output></label><input id="border-opacity" type="range" min="0" max="100" step="1" data-key="border_opacity"></div>
+		<div class="pair">
+			<label>Rahmenbreite (px)<input type="number" data-key="border_width" min="0" max="8" step="1" inputmode="numeric"></label>
+			<label>Eckenradius (px)<input type="number" data-key="border_radius" min="0" max="40" step="1" inputmode="numeric"></label>
+		</div>
+		<p class="hint">Rahmenbreite 0 = kein Rahmen. Eckenradius 0 = eckige Karte.</p>
+		<label class="check"><input type="checkbox" data-key="show_shadow"> Schatten anzeigen</label>
+		<div class="appearance-preview" aria-label="Darstellungsvorschau auf Schachbrettmuster"><div class="appearance-sample"><div><b>Vorschau</b><b>22.4 °C</b></div><span></span></div></div>
+		<div class="actions"><button type="button" class="reset-appearance">Standarddarstellung wiederherstellen</button></div>
+	</fieldset>
+	<fieldset><legend>Icons und Farben</legend>
+		<div class="icon-row">
+			<span class="icon-sample"><ha-icon data-preview-icon="room_icon" icon="mdi:thermometer"></ha-icon></span>
+			<div class="icon-field" data-icon-picker="room_icon" data-label="Raum-Icon"></div>
+			<input type="color" data-key="room_icon_color" aria-label="Farbe des Raum-Icons" title="Farbe des Raum-Icons">
+		</div>
+		<div class="icon-presets" data-presets="room_icon" aria-label="Raum-Icon Vorschläge"></div>
+		<div class="icon-row">
+			<span class="icon-sample"><ha-icon data-preview-icon="humidity_icon" icon="mdi:water-percent"></ha-icon></span>
+			<div class="icon-field" data-icon-picker="humidity_icon" data-label="Luftfeuchtigkeits-Icon"></div>
+			<input type="color" data-key="humidity_icon_color" aria-label="Farbe des Luftfeuchtigkeits-Icons" title="Farbe des Luftfeuchtigkeits-Icons">
+		</div>
+		<div class="icon-presets" data-presets="humidity_icon" aria-label="Feuchtigkeits-Icon Vorschläge"></div>
+		<p class="hint">Wähle ein Symbol aus den Vorschlägen oder ein beliebiges Home-Assistant-Icon (z. B. mdi:sofa). Die Farben gelten nur für diese Karte.</p>
+		<div class="actions"><button type="button" class="reset-icons">Standard-Icons und Farben</button></div>
+	</fieldset>
+</div>
