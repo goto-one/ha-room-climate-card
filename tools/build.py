@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """Build the standalone HACS asset from source fragments, using only stdlib."""
 from argparse import ArgumentParser
+from collections import Counter
 from pathlib import Path
 import json
 import re
+
+from translation_keys import validate_coverage
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / 'src'
@@ -29,19 +32,31 @@ def version():
     return match.group(1)
 
 
-def translations():
-    messages = json.loads(read(SRC / 'translations.json'))
+def unique_messages(pairs):
+    """Reject duplicate JSON keys instead of silently overwriting a message."""
+    messages = {}
+    for key, variants in pairs:
+        if key in messages:
+            raise ValueError(f'Duplicate translation key: {key!r}')
+        messages[key] = variants
+    return messages
+
+
+def translations(src=SRC):
+    """Validate complete source coverage and all six non-German columns."""
+    messages = json.loads(read(src / 'translations.json'), object_pairs_hook=unique_messages)
     if not isinstance(messages, dict) or not messages:
         raise ValueError('Missing translation messages')
     for key, variants in messages.items():
         if not isinstance(variants, list) or len(variants) != 6:
             raise ValueError(f'{key}: expected six translations after German')
-        placeholders = set(re.findall(r'\{(\w+)\}', key))
+        placeholders = Counter(re.findall(r'\{(\w+)\}', key))
         for variant in variants:
-            if not isinstance(variant, str) or not variant:
+            if not isinstance(variant, str) or not variant.strip():
                 raise ValueError(f'{key}: missing translation')
-            if set(re.findall(r'\{(\w+)\}', variant)) != placeholders:
+            if Counter(re.findall(r'\{(\w+)\}', variant)) != placeholders:
                 raise ValueError(f'{key}: placeholder mismatch in {variant}')
+    validate_coverage(messages, src)
     return messages
 
 

@@ -9,10 +9,12 @@ from pathlib import Path
 import json
 import os
 import re
+from html.parser import HTMLParser
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSET = ROOT / 'klima-card.js'
+EXPECTED_VERSION = 'v' + re.search(r"^const VERSION = '([^']+)';$", (ROOT / 'src/constants.js').read_text(encoding='utf-8'), re.MULTILINE).group(1)
 COUNT = 0
 
 
@@ -93,6 +95,90 @@ def make_page(browser, asset, native=False, errors=None, requests=None):
     return page
 
 
+class EditorTemplateText(HTMLParser):
+    """Independent source of expected text and attributes for browser tests."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.texts = set()
+        self.attributes = set()
+
+    def handle_data(self, data):
+        if data.strip():
+            self.texts.add(data.strip())
+
+    def handle_starttag(self, tag, attrs):
+        for name, value in attrs:
+            if name in ('data-label', 'placeholder', 'aria-label', 'title') and value:
+                self.attributes.add(value)
+
+
+def check_localization(page, native=False):
+    """Exercise all languages on both aliases, including real language switches."""
+    messages = json.loads((ROOT / 'src/translations.json').read_text(encoding='utf-8'))
+    parser = EditorTemplateText()
+    parser.feed((ROOT / 'src/templates/editor.html').read_text(encoding='utf-8'))
+    parser.close()
+    language_order = ['de', 'en', 'fr', 'es', 'it', 'nl', 'pl']
+    for i, lang in enumerate(language_order):
+        def tr(key, **params):
+            text = key if i == 0 else messages[key][i - 1]
+            for name, value in params.items():
+                text = text.replace('{' + name + '}', str(value))
+            return text
+
+        expected = {
+            'lang': lang,
+            'text': [tr(key) for key in sorted(parser.texts & messages.keys())],
+            'attributes': [tr(key) for key in sorted(parser.attributes & messages.keys())],
+            'room': tr('Klima'),
+            'vent': [tr(key) for key in ('Lüften empfohlen', 'Lüften nicht notwendig', 'Status unbekannt')],
+            'threshold': tr('Stufe {n}: ab Prozent', n=1),
+            'remove': tr('Stufe {n} entfernen', n=1),
+            'preset': tr('Kinderzimmer'),
+            'picker': tr('Temperatur innen'),
+            'empty': tr('Entität auswählen …'),
+            'missing': tr('{value} (nicht in der Liste)', value='sensor.missing'),
+            'temperature': tr('Temperatur'),
+        }
+        for card_type in ('room-climate-card', 'klima-card'):
+            expected['type'] = card_type
+            expected['native'] = native
+            result = page.evaluate("""args=>{
+                const config={type:'custom:'+args.type,language:'de',name:'Custom room',temperature_entity:'sensor.missing',humidity_color_mode:'steps'};
+                const e=mountEditor(config,makeHass('de'),args.type+'-editor');
+                const root=e.shadowRoot, name=root.querySelector('[data-key=name]');
+                change(e,'language',args.lang);
+                const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+                const text=[];
+                while(walker.nextNode()) {
+                    const node=walker.currentNode;
+                    if(node.parentElement?.tagName!=='STYLE')text.push(node.nodeValue.trim());
+                }
+                const attributes=[...root.querySelectorAll('[data-label],[placeholder],[aria-label],[title]')].flatMap(node=>['data-label','placeholder','aria-label','title'].map(a=>node.getAttribute(a)).filter(Boolean));
+                const picker=root.querySelector('[data-picker=temperature_entity]');
+                const fallback=picker.querySelector('select');
+                const pickerLabel=args.native?picker.querySelector('ha-entity-picker').label:picker.querySelector('label').firstChild.nodeValue;
+                const results={
+                    staticText:args.text.filter(value=>!text.includes(value)),
+                    staticAttrs:args.attributes.filter(value=>!attributes.includes(value)),
+                    preserved:name===root.querySelector('[data-key=name]')&&name.value==='Custom room'&&events.at(-1).type===config.type&&events.at(-1).temperature_entity==='sensor.missing',
+                    threshold:root.querySelector('[data-level="0"][data-part=from]').getAttribute('aria-label')===args.threshold,
+                    remove:root.querySelector('.remove').getAttribute('aria-label')===args.remove,
+                    preset:root.querySelector('[data-icon-value="mdi:baby-face-outline"]').lastChild.nodeValue===args.preset,
+                    picker:pickerLabel===args.picker&&(args.native||Array.from(fallback.options).some(o=>o.value===''&&o.textContent===args.empty)&&Array.from(fallback.options).some(o=>o.value==='sensor.missing'&&o.textContent===args.missing)),
+                };
+                const c=mount({type:config.type,name:null,language:args.lang},makeHass('de','65','30'),args.type);
+                const a=[snapshot(c)];
+                c.hass=makeHass('de','54','unavailable');a.push(snapshot(c));
+                c.hass=makeHass('de','65','unavailable');a.push(snapshot(c));
+                results.card=a.every((s,i)=>s.name===args.room&&s.ventilation===args.vent[i]&&s.tempLabel.includes(args.temperature));
+                return results;
+            }""", expected)
+            check(not result['staticText'] and not result['staticAttrs'] and all(result[name] for name in ('preserved','threshold','remove','preset','picker','card')),
+                  f'{card_type}: {lang} full editor text, dynamic labels and defaults ({"native" if native else "fallback"} pickers) {result}')
+
+
 def run(browser, baseline=None, artifacts=None):
     errors, requests = [], []
     page = make_page(browser, ASSET, errors=errors, requests=requests)
@@ -117,7 +203,7 @@ def run(browser, baseline=None, artifacts=None):
     languages={'de':'Lüften empfohlen','en':'Ventilation recommended','fr':None,'es':None,'it':None,'nl':None,'pl':None}
     for language, expected in languages.items():
         result=ev("lang=>{const c=mount({name:'Custom room'},makeHass(lang));const e=mountEditor({},makeHass(lang));return {snapshot:snapshot(c),legend:e.shadowRoot.querySelector('legend').textContent,version:e.shadowRoot.querySelector('[data-version]').textContent}}",language)
-        check(result['snapshot']['name']=='Custom room' and result['snapshot']['ventilation'] and (expected is None or result['snapshot']['ventilation']==expected) and result['version']=='v1.5.1', f'{language}: translated card and editor version')
+        check(result['snapshot']['name']=='Custom room' and result['snapshot']['ventilation'] and (expected is None or result['snapshot']['ventilation']==expected) and result['version']==EXPECTED_VERSION, f'{language}: translated card and editor version')
         if language != 'de':
             check(result['legend']!='Raum und Sensoren',f'{language}: editor localized')
     check(ev("(()=>{const c=mount({name:'',ventilation_yes_text:'Custom advice'},makeHass('fr'));return snapshot(c).name===''&&snapshot(c).ventilation==='Custom advice'})()"), 'Explicit empty name and custom ventilation message preserved')
@@ -138,6 +224,8 @@ def run(browser, baseline=None, artifacts=None):
     check(native.evaluate("(()=>{const e=mountEditor({});let p=e.shadowRoot.querySelector('ha-entity-picker');return !!p&&p.value==='sensor.room_temp'&&p.hass.states['sensor.room_temp'].state==='20'})()"), 'Native HA entity picker contract')
     check(native.evaluate("(()=>{const e=mountEditor({});const p=e.shadowRoot.querySelector('ha-entity-picker');p.dispatchEvent(new CustomEvent('value-changed',{detail:{value:'sensor.other'}}));return events.at(-1).temperature_entity==='sensor.other'})()"), 'Native picker change writes selected entity')
     check(native.evaluate("(()=>{const e=mountEditor({});const p=e.shadowRoot.querySelector('ha-icon-picker');p.dispatchEvent(new CustomEvent('value-changed',{detail:{value:'mdi:bed'}}));return events.at(-1).room_icon==='mdi:bed'})()"), 'Native icon picker change updates config')
+    check_localization(page)
+    check_localization(native, native=True)
     if baseline:
         old = make_page(browser, baseline, errors=errors, requests=requests)
         # Compare actual rendered properties, not just numerical engine output.

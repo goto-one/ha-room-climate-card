@@ -1,5 +1,13 @@
 # Room Climate Card – Changelog
 
+## 1.5.2
+
+- Validate actual source translation coverage across all seven languages, including direct calls, editor helper calls, static HTML text and accessibility attributes, localized defaults and icon presets.
+- Reject missing, unused or duplicate translation keys, blank variants, placeholder mismatches, and unresolved dynamic translation calls at build time.
+- Add isolated negative regression tests to CI and release validation and expand browser checks for both card aliases and both picker implementations in every supported language.
+- Update bilingual installation, architecture, development and release documentation. Apply the localization quality checks learned from the Heating Curve Monitor Card HACS review.
+- Preserve all 102 existing source messages, calculations, styles, templates, configuration keys, HACS metadata and the `klima-card.js` resource filename. The only runtime change is the displayed version.
+
 ## 1.5.1
 
 - Separate source files for sensors, moisture calculation, color logic, rendering, editor and translations; consistent documented coding style.

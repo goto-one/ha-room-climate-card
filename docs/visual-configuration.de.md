@@ -97,7 +97,7 @@ humidity_gradient_end: 80
 
 | Problem | Lösung |
 | --- | --- |
-| Karte fehlt | HACS-Repository als Dashboard installieren, Browser neu laden und prüfen, ob `klima-card.js` genau einmal als Ressource registriert ist. |
+| Karte fehlt | In HACS nach Room Climate Card suchen; falls nicht gelistet, das benutzerdefinierte Repository als Dashboard hinzufügen. Browser neu laden und prüfen, ob `klima-card.js` genau einmal als Ressource registriert ist. |
 | Temperatur oder Luftfeuchte fehlt | Entitäts-ID, numerischen Zustand und Einheit unter Entwicklerwerkzeuge → Zustände prüfen. |
 | Lüftungsstatus unbekannt | Ab der Raumfeuchteschwelle müssen alle vier Sensorwerte gültig sein; relative Luftfeuchte in Prozent. |
 | Unerwartete Lüftungsempfehlung | Absolute Feuchte innen/außen, Schwelle und Mindestdifferenz vergleichen. Die Balkenfarbe steuert die Empfehlung nicht. |

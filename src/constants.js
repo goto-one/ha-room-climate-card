@@ -1,4 +1,4 @@
-const VERSION = '1.5.1';
+const VERSION = '1.5.2';
 
 const CARD_TYPE = 'room-climate-card';
 

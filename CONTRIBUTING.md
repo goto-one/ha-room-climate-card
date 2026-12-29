@@ -10,6 +10,7 @@ Thank you for helping improve Room Climate Card. Before changing the card, pleas
 ```sh
 python tools/build.py
 python tools/build.py --check
+python tests/test_translations.py
 node --check klima-card.js
 node --test tests/engine.test.cjs tests/reference.test.cjs
 python -m pip install playwright
@@ -18,3 +19,7 @@ python tests/browser_test.py --baseline tests/fixtures/klima-card-v1.5.0.js
 ```
 
 Node 24 and Python 3.12 are used in GitHub Actions. Playwright is a development/test dependency only. Run a real HA test before publishing a release. See [RELEASING.md](docs/RELEASING.md).
+
+## Localization changes
+
+Every source message must be present in `src/translations.json`. Use literal translation keys in `translate`, `fnTranslate` and `_tr` calls, or an explicitly validated finite registry for dynamic keys. The build collects editor HTML text and the `data-label`, `placeholder`, `aria-label` and `title` attributes, localized defaults and icon presets. The German message is the key; translations follow the fixed language order in `src/constants.js`. Preserve named placeholders and do not add untracked dynamic translator aliases. If a new forwarding path is needed, update the validator and add a negative test. Do not remove historical reference fixtures to bypass a regression.

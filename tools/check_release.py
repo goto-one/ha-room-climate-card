@@ -7,7 +7,7 @@ from build import ROOT, OUTPUT, build, version
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('tag', help='Expected Git release tag, e.g. v1.5.1')
+    parser.add_argument('tag', help='Expected Git release tag, e.g. v1.5.2')
     args = parser.parse_args()
     current = version()
     if args.tag != f'v{current}':

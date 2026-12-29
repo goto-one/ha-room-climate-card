@@ -22,6 +22,7 @@ Room Climate Card is a standalone Home Assistant frontend custom element. The ge
 | `src/templates/`, `src/styles/` | Card and editor markup and CSS |
 | `src/register.js` | Modern and legacy custom element registration |
 | `src/node-exports.js` | Pure-function exports for Node tests only |
+| `tools/translation_keys.py` | Build-time validation of actual translation call sites, template text and finite message registries |
 
 ## Data flow
 
@@ -41,3 +42,9 @@ Result: g/m³. Invalid inputs (nonfinite, temperature outside -80 to +80 °C, RH
 ## Compatibility and regression testing
 
 Keep `klima-card.js`, `custom:room-climate-card`, `custom:klima-card`, their editors, all persisted keys and the legacy `temperature_icon_color` fallback. New picker entries use the modern type. Keep a single installed resource. The v1.5.0 distribution is retained only in `tests/fixtures/` for the rendering comparison; it is excluded from the build. Numerical, translation and configuration results captured from that baseline are stored in `tests/reference-v1.5.0.json`. A browser fixture compares the rendered card and editor properties using simulated HA states, and compares light/dark card screenshots in the same browser. Only the editor version header is a planned UI change. Real HA testing remains necessary because the local fixture stubs HA controls.
+
+## Translation coverage
+
+The build checks source keys independently of the catalog, rather than only comparing the existing language columns. It uses a small dependency-free lexical scanner for the existing JavaScript conventions, and Python's HTML parser for editor text and accessibility attributes. It reads localized defaults and icon presets directly from the source constants. Exact known forwarding expressions are accepted for these validated sources; unrecognized computed keys and translator aliases fail the build. Product branding, language endonyms and numeric examples are intentionally invariant. The globally registered card-picker description is intentionally English (it is not part of the per-card editor). The static card template has only numeric/missing-data placeholders; new text there must use the runtime localization path.
+
+The German key and six non-German variants are validated for full coverage, uniqueness, non-empty values and matching placeholder counts. The scanner is not a general JavaScript parser or a linguistic quality checker. Changes to the translation architecture must extend the validator and tests rather than bypass it. Native Home Assistant dialogs and user-supplied names are not translated by the card.

@@ -8,10 +8,10 @@ The existing runtime filename `klima-card.js` and HACS metadata must be preserve
 4. Create and push a tag for that exact checked commit. Example for the current version:
 
    ```sh
-   git push origin HEAD:refs/tags/v1.5.1
+   git push origin HEAD:refs/tags/v1.5.2
    ```
 
-5. The tag starts **Tests**, **HACS Validation** and **Publish tagged HACS release**. The publishing workflow independently checks the tag, generated build, engine tests and browser tests and attaches `klima-card.js` to a GitHub Release using `docs/RELEASE_NOTES.md`.
+5. The tag starts **Tests**, **HACS Validation** and **Publish tagged HACS release**. The publishing workflow independently checks the tag, generated build, engine tests, translation regression tests and browser tests and attaches `klima-card.js` to a GitHub Release using `docs/RELEASE_NOTES.md`.
 6. Confirm all tag workflows are green, the release is public and the JS asset is attached. Upgrade via HACS and verify a real dashboard, saved configuration and editor version.
 
 Documentation-only updates do not need a new tag. For official catalog submission, verify the current HACS publishing instructions, ensure the repository is public with issues enabled, an appropriate license, screenshots and a green HACS action without ignores, and submit the catalog PR after a new successful release. Do not request reviewers manually. Until the catalog PR is merged, describe the card as installable via a custom HACS repository.

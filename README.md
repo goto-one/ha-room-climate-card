@@ -1,6 +1,6 @@
 # Room Climate Card for Home Assistant
 
-**Version 1.5.1** · A lightweight, standalone dashboard card for room temperature, relative humidity and moisture-based ventilation advice.
+**Version 1.5.2** · A lightweight, standalone dashboard card for room temperature, relative humidity and moisture-based ventilation advice.
 
 [English](#english) · [Deutsch](#deutsch) · [Screenshots](#screenshots) · [Changelog](CHANGELOG.md)
 
@@ -37,20 +37,22 @@ In the visual editor, choose **Language** in **Room and sensors**. `language: au
 - Configurable text color, background and border color, independent opacity, border width, corner radius and shadow.
 - Visual configuration or YAML. Clicking the temperature or humidity opens the respective entity details.
 
-### Installation via HACS (custom repository)
+### Installation via HACS
 
-1. Open HACS and select **Custom repositories** from the three-dot menu.
-2. Enter `https://github.com/goto-one/ha-room-climate-card` and select **Dashboard** (called Lovelace in some older versions).
+1. Open HACS and search for **Room Climate Card**.
+2. If the card is not listed in your HACS catalog, open **Custom repositories** from the three-dot menu, add `https://github.com/goto-one/ha-room-climate-card` and select **Dashboard** (called Lovelace in some older versions).
 3. Find **Room Climate Card** and download the card. Reload the dashboard.
 4. Edit your dashboard, add a card and select **Room Climate Card**. Alternatively use `type: custom:room-climate-card` in a manual card.
 5. Assign your indoor sensors and, if ventilation advice is enabled, your outdoor sensors.
+
+The standard HACS resource is `/hacsfiles/ha-room-climate-card/klima-card.js`. Keep that resource if the card is installed through HACS.
 
 If you are switching from a manual installation to HACS, make sure only one resource for this card is registered. Remove the old manual resource after the HACS installation, and keep the old file as a backup until the new installation works. Do not register a second copy of the script.
 
 ### Manual installation (without HACS)
 
 1. Download `klima-card.js` from the [release](https://github.com/goto-one/ha-room-climate-card/releases) or the repository. Copy it to `/config/www/klima-card.js`. Creating the `www` directory for the first time may require a Home Assistant restart.
-2. In Settings > Dashboards > Resources, register `/local/klima-card.js?v=1.5.1` as a JavaScript module. Enable advanced mode if necessary. If resources are managed in YAML, register the module there instead.
+2. In Settings > Dashboards > Resources, register `/local/klima-card.js?v=1.5.2` as a JavaScript module. Enable advanced mode if necessary. If resources are managed in YAML, register the module there instead.
 3. Reload your browser and add Room Climate Card.
 
 ### Example YAML
@@ -105,20 +107,22 @@ Im grafischen Editor unter **Raum und Sensoren → Sprache** lässt sich die Spr
 - Hintergrund und Rahmen mit separater Deckkraft, Rahmenbreite, Eckenradius, Schatten und Textfarbe.
 - Konfiguration über den visuellen Editor oder YAML. Antippen der Messwerte öffnet die Entitätsdetails.
 
-### Installation über HACS (benutzerdefiniertes Repository)
+### Installation über HACS
 
-1. In HACS das Drei-Punkte-Menü öffnen und **Benutzerdefinierte Repositories / Custom repositories** auswählen.
-2. `https://github.com/goto-one/ha-room-climate-card` eintragen und die Kategorie **Dashboard** (in älteren Versionen ggf. Lovelace) wählen.
+1. HACS öffnen und nach **Room Climate Card** suchen.
+2. Falls die Karte im HACS-Katalog noch nicht aufgeführt ist, im Drei-Punkte-Menü **Benutzerdefinierte Repositories / Custom repositories** öffnen, `https://github.com/goto-one/ha-room-climate-card` eintragen und die Kategorie **Dashboard** (in älteren Versionen ggf. Lovelace) wählen.
 3. Room Climate Card in HACS öffnen und herunterladen. Das Dashboard neu laden.
 4. Dashboard bearbeiten, neue Karte hinzufügen und **Room Climate Card** auswählen. Alternativ `type: custom:room-climate-card` als manuelle Karte verwenden.
 5. Im grafischen Editor die Entitäten zuweisen. Für die Lüftungsempfehlung werden die Außenwerte zusätzlich benötigt.
+
+Die reguläre HACS-Ressource lautet `/hacsfiles/ha-room-climate-card/klima-card.js`. Bei einer HACS-Installation bleibt diese Ressource erhalten.
 
 Falls du bereits die manuell installierte Karte verwendest, stelle sicher, dass nur eine JavaScript-Ressource für die Karte geladen wird. Entferne nach der HACS-Installation den bisherigen manuellen Ressourceneintrag, aber behalte die alte Datei zunächst als Sicherung.
 
 ### Manuelle Installation (ohne HACS)
 
 1. `klima-card.js` aus diesem Repository oder dem [Release](https://github.com/goto-one/ha-room-climate-card/releases) herunterladen und nach `/config/www/klima-card.js` kopieren. Falls `www` neu angelegt wird, kann ein Neustart erforderlich sein.
-2. Unter Einstellungen > Dashboards > Ressourcen `/local/klima-card.js?v=1.5.1` als JavaScript-Modul hinzufügen. Ggf. den erweiterten Modus aktivieren. Wenn Ressourcen per YAML verwaltet werden, stattdessen dort eintragen.
+2. Unter Einstellungen > Dashboards > Ressourcen `/local/klima-card.js?v=1.5.2` als JavaScript-Modul hinzufügen. Ggf. den erweiterten Modus aktivieren. Wenn Ressourcen per YAML verwaltet werden, stattdessen dort eintragen.
 3. Den Browser neu laden und die Karte hinzufügen.
 
 Beispiel für einen Raum mit Lüftungsempfehlung (Entitäts-IDs ersetzen):
@@ -156,8 +160,8 @@ Die Berechnung ist eine vereinfachte Einschätzung des Entfeuchtungspotenzials u
 
 ## Compatibility and development
 
-Version 1.5.1 is a source and repository refactor of v1.5.0, with a version header in the visual editor. The original sensor calculations, seven languages, styling and both card types are preserved. Automated reference tests compare the new build to v1.5.0; the local browser tests use simulated Home Assistant states and controls. A real HA update test is required before publishing the new version.
+Version 1.5.2 is a maintenance release. All 102 existing source messages are covered in seven languages. The build checks translation calls, HTML editor labels and accessibility attributes, localized defaults and icon presets against the complete catalog. Missing, unused, duplicate or empty keys/variants and placeholder mismatches fail validation. The original sensor calculations, styling, configuration keys and both card types are preserved. Automated reference tests compare the new build to v1.5.0; browser tests use simulated Home Assistant states and controls. A real HA update test is still required.
 
-The release asset remains `klima-card.js`. Edit `src/`, not the generated asset. See [architecture](docs/ARCHITECTURE.md), [coding style](docs/CODING_STYLE.md), [contributing](CONTRIBUTING.md) and [release process](docs/RELEASING.md). The card can be installed as a custom HACS repository; official catalog inclusion is not claimed.
+The release asset remains `klima-card.js`. Edit `src/`, not the generated asset. See [architecture](docs/ARCHITECTURE.md), [coding style](docs/CODING_STYLE.md), [contributing](CONTRIBUTING.md) and [release process](docs/RELEASING.md). HACS catalog availability may vary; the custom repository installation remains supported.
 
 [MIT License](LICENSE) · [Changelog](CHANGELOG.md)

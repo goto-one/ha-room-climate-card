@@ -20,6 +20,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python tools/build.py --check
+      - run: python tests/test_translations.py
       - run: node --check klima-card.js
       - run: node --test tests/engine.test.cjs tests/reference.test.cjs
   browser:

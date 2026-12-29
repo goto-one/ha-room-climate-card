@@ -97,7 +97,7 @@ humidity_gradient_end: 80
 
 | Problem | Check |
 | --- | --- |
-| Card not found | Install the HACS custom repository as Dashboard, reload the browser and verify only one `klima-card.js` resource is registered. |
+| Card not found | Search HACS for Room Climate Card; if not listed, add the custom repository as Dashboard. Reload the browser and verify only one `klima-card.js` resource is registered. |
 | Missing temperature or humidity | Verify the entity ID, numeric state and unit in HA Developer tools → States. |
 | Unknown ventilation status | Above the RH threshold, all four sensor readings must be valid; outdoor relative humidity must be a percentage. |
 | Unexpected recommendation | Compare the absolute humidity readings, indoor RH threshold and minimum difference. The bar color does not control the recommendation. |
