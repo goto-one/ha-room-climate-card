@@ -1,5 +1,15 @@
 # Room Temp & Humidity Card – Changelog
 
+## 1.5.4
+
+**Documentation and release consistency update; no functional changes.**
+
+- Publish the final bilingual README (English first, German second), with working screenshot embeds, HACS instructions and examples.
+- Include the real-world HACS functionality check of the unchanged card implementation in the documentation for this release.
+- Remove completed maintainer tasks, obsolete migration instructions and misleading untested-release language from user-facing documentation.
+- Align release notes and documentation regression tests with the cleaned README.
+- Update the displayed version to 1.5.4; retain the sole card and editor namespace, all seven languages and existing calculation, appearance and editor behavior.
+
 ## 1.5.3
 
 **Breaking change — unique card type and JavaScript asset.**

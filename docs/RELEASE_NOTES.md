@@ -1,17 +1,11 @@
-# Room Temp & Humidity Card v1.5.3
+# Room Temp & Humidity Card v1.5.4
 
-Breaking change: a clean project namespace without runtime aliases.
+**Documentation cleanup and release consistency. No functional changes.**
 
-- New GitHub repository: `goto-one/ha-room-temp-humidity-card`.
-- New HACS display name: **Room Temp & Humidity Card**.
-- New dashboard type: `custom:ha-room-temp-humidity-card`.
-- New editor: `ha-room-temp-humidity-card-editor`.
-- New JS release asset: `ha-room-temp-humidity-card.js`.
-- Old types (`custom:klima-card`, `custom:room-climate-card`, `custom:goto-one-room-climate-card`) are **not** registered.
-- The former `temperature_icon_color` fallback is removed; use `room_icon_color`.
-- Temperature, relative humidity, ventilation calculation, visual appearance, configuration editor and all seven languages remain available.
-- Extra tests ensure safe coexistence with `hyperfelixations/room-climate-card`.
+- Publish a clean, English-first / German-second README with useful screenshots, installation steps and YAML examples.
+- Show release-pinned screenshots correctly in both GitHub and HACS Markdown.
+- Document the confirmed real Home Assistant / HACS functionality test for the unchanged implementation included in v1.5.4.
+- Update automated documentation checks to match the current README, without requiring obsolete maintainer instructions.
+- Retain the single `custom:ha-room-temp-humidity-card` type, visual editor, JS asset name, all seven languages, sensor calculations, and card styling.
 
-**Migration:** Change `type:` in every dashboard using this project and replace the old JavaScript resource with the new file/path. Back up the dashboard configuration first. Do not change any dashboards belonging to the unrelated `hyperfelixations` card.
-
-Before tagging, update the existing HACS PR to point to the renamed repository and run the [manual real Home Assistant smoke test](HA_SMOKE_TEST.md). Do not claim real HA verification until it is performed.
+**For users:** Your existing `type: custom:ha-room-temp-humidity-card` configuration remains unchanged. If your dashboard still uses an obsolete type from this project, update the `type` line. The card needs no additional helper entities.

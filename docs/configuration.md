@@ -6,7 +6,7 @@ All options are editable in the visual editor. The table describes the persisted
 
 Alle Optionen lassen sich im Editor einstellen. In YAML Farben mit `#` in Anführungszeichen setzen. Die Feuchteberechnung verwendet intern °C; absolute Feuchte und Mindestdifferenz werden in g/m³ angegeben.
 
-**v1.5.3 migration / Migration:** All previously used type names for this project must be updated to `type: custom:ha-room-temp-humidity-card`. Old aliases are not registered. Also update the JavaScript resource filename and path as explained in the README. / Alle bisherigen Kartentypen dieses Projekts und die JS-Ressource müssen umgestellt werden.
+**Migration / Umstieg:** All previously used type names for this project must be updated to `type: custom:ha-room-temp-humidity-card`. Old aliases are not registered. If migrating a manual installation, also update the JavaScript resource filename and path; see the [HA checklist](HA_SMOKE_TEST.md). / Alle bisherigen Kartentypen dieses Projekts und die JS-Ressource müssen umgestellt werden.
 
 ## Room, language and sensors / Raum, Sprache und Sensoren
 

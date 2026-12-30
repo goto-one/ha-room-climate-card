@@ -1,18 +1,18 @@
 # Releasing Room Temp & Humidity Card
 
-The sole production asset is `ha-room-temp-humidity-card.js`; no obsolete JavaScript asset, card element, editor or aliases may be published. Never retag an existing public version.
+The sole HACS release asset is `ha-room-temp-humidity-card.js`. The card and editor use one unique namespace; do not restore obsolete aliases or publish a second JavaScript asset.
 
-1. Rename the GitHub repository in Settings > General to `ha-room-temp-humidity-card`. Confirm the URL is `https://github.com/goto-one/ha-room-temp-humidity-card`. Check the repository default branch remains `main`.
-2. In the pending `hacs/default` catalog PR, change the existing entry from `goto-one/ha-room-climate-card` to `goto-one/ha-room-temp-humidity-card`, leaving exactly one alphabetically sorted entry. Do not submit a duplicate repository.
-3. Before releasing, back up your HA dashboard and complete the [real HA smoke test](HA_SMOKE_TEST.md), including the **type**, **JS resource filename**, visual editor, sensors, styling and both themes.
-4. Build and verify with the commands in [CONTRIBUTING.md](../CONTRIBUTING.md). Commit and push to `main`. Confirm **Tests** and **HACS Validation** are green on the intended commit.
-5. Tag that exact checked commit (example):
+1. Update `src/constants.js` with the next version number, update `CHANGELOG.md`, `docs/RELEASE_NOTES.md`, and any versioned documentation links.
+2. Rebuild and run the complete local checks described in [CONTRIBUTING.md](../CONTRIBUTING.md). Verify `python tools/check_release.py v<version>` passes. The README must remain concise and consistently English-first / German-second.
+3. Commit all changes on `main` and **Push origin** using GitHub Desktop. Verify **Tests** and **HACS Validation** are green on that exact commit.
+4. After the checks are green, publish a tag pointing to that commit, for example:
 
-   ```sh
-   git push origin HEAD:refs/tags/v1.5.3
+   ```bash
+   git push origin HEAD:refs/tags/v1.5.4
    ```
 
-6. The release workflow checks version, build, Node tests, translation tests and Chromium tests, and publishes **ha-room-temp-humidity-card.js**. Verify the actual GitHub Release asset.
-7. In HACS, update or re-add the renamed custom repository if needed, use the new JS resource URL, update the dashboard YAML `type:` and hard-reload the browser. Confirm v1.5.3 in the visual editor.
+5. The GitHub Actions workflow **Publish tagged HACS release** runs the build, translation, namespace, engine/reference and Chromium checks again. It creates the GitHub Release, using `docs/RELEASE_NOTES.md`, and attaches `ha-room-temp-humidity-card.js`.
+6. Confirm the GitHub Release asset exists and refresh the custom HACS repository to check that the new release is available. If the HACS description remains stale, check the selected Git tag and HACS refresh state instead of attributing the result solely to browser cache.
+7. Check the newly published v1.5.4 package in Home Assistant and confirm that the update loads from HACS. The unchanged card functionality was already verified in a real Home Assistant installation using HACS on 30 December 2026. A separate install of this new release artifact must be verified before claiming that specific install has been tested.
 
-Do not claim the manual HA smoke test has passed until it has actually been run.
+Do not rewrite or reuse an existing public version tag; each release must have a new version and tag.

@@ -39,11 +39,22 @@ class UniqueElementTests(unittest.TestCase):
     def test_documented_breaking_migration(self):
         readme = (ROOT / 'README.md').read_text(encoding='utf-8')
         self.assertIn('type: custom:ha-room-temp-humidity-card', readme)
-        self.assertIn('type: custom:klima-card', readme)  # Migration only, not registered.
-        self.assertIn('type: custom:room-climate-card', readme)  # Migration only.
-        self.assertIn('Einmalige Migration', readme)
-        self.assertIn('Breaking change', readme)
+        self.assertIn('### Updating from an earlier version', readme)
+        self.assertIn('### Umstieg von einer älteren Version', readme)
+        self.assertIn('### Tested on a real Home Assistant installation', readme)
+        self.assertIn('### Auf einem echten Home Assistant getestet', readme)
+        self.assertIn('**Version 1.5.4**', readme)
+        self.assertIn('functionality included in **v1.5.4** was verified', readme)
+        self.assertIn('HACS** on a real Home Assistant installation', readme)
+        self.assertIn('Die in **v1.5.4** enthaltene', readme)
+        self.assertIn('https://raw.githubusercontent.com/goto-one/ha-room-temp-humidity-card/v1.5.4/docs/screenshots/room-light.webp', readme)
+        self.assertNotIn('version **1.5.3** was installed through **HACS**', readme)
+        self.assertNotIn('utm_source=', readme)
         self.assertNotIn('A real HA update test is still required.', readme)
+        self.assertNotIn('The repository must be renamed', readme)
+        self.assertNotIn('Before releasing, update the pending HACS catalog PR', readme)
+        self.assertNotIn('type: custom:klima-card', readme)
+        self.assertNotIn('type: custom:room-climate-card', readme)
 
     def test_old_names_not_in_production_assets(self):
         asset = (ROOT / ASSET).read_text(encoding='utf-8')

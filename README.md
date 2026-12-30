@@ -1,20 +1,22 @@
 # Room Temp & Humidity Card
 
+**Version 1.5.4**
+
 A lightweight Home Assistant dashboard card for **room temperature, relative humidity and optional moisture-based ventilation advice**. Configure it using the visual editor or YAML—no additional template sensors or external JavaScript libraries required.
 
 **Languages:** English, German, French, Spanish, Italian, Dutch and Polish.
 
-[English](#english) · [Deutsch](#deutsch) · [Screenshots](#screenshots) · [Changelog](CHANGELOG.md)
+[English](#english) · [Deutsch](#deutsch) · [Screenshots](#screenshots) · [Changelog](https://github.com/goto-one/ha-room-temp-humidity-card/blob/main/CHANGELOG.md)
 
 ## Screenshots
 
 | Light theme | Dark theme |
 | --- | --- |
-| ![Room Temp & Humidity Card – light](docs/screenshots/room-light.webp) | ![Room Temp & Humidity Card – dark](docs/screenshots/room-dark.webp) |
+| ![Room Temp & Humidity Card – light](https://raw.githubusercontent.com/goto-one/ha-room-temp-humidity-card/v1.5.4/docs/screenshots/room-light.webp) | ![Room Temp & Humidity Card – dark](https://raw.githubusercontent.com/goto-one/ha-room-temp-humidity-card/v1.5.4/docs/screenshots/room-dark.webp) |
 
-![Multiple room cards in a Home Assistant dashboard](docs/screenshots/dashboard-multiple-rooms.webp)
+![Multiple room cards in a Home Assistant dashboard](https://raw.githubusercontent.com/goto-one/ha-room-temp-humidity-card/v1.5.4/docs/screenshots/dashboard-multiple-rooms.webp)
 
-[More screenshots](docs/screenshots/README.md) · [Visual editor guide (English)](docs/visual-configuration.md) · [Bebilderte Anleitung (Deutsch)](docs/visual-configuration.de.md)
+[More screenshots](https://github.com/goto-one/ha-room-temp-humidity-card/blob/main/docs/screenshots/README.md) · [Visual editor guide (English)](https://github.com/goto-one/ha-room-temp-humidity-card/blob/main/docs/visual-configuration.md) · [Bebilderte Anleitung (Deutsch)](https://github.com/goto-one/ha-room-temp-humidity-card/blob/main/docs/visual-configuration.de.md)
 
 ## English
 
@@ -47,11 +49,11 @@ outdoor_temperature_entity: sensor.outdoor_temperature
 outdoor_humidity_entity: sensor.outdoor_humidity
 ```
 
-[All configuration options](docs/configuration.md) · [More YAML examples](examples/README.md)
+[All configuration options](https://github.com/goto-one/ha-room-temp-humidity-card/blob/main/docs/configuration.md) · [More YAML examples](https://github.com/goto-one/ha-room-temp-humidity-card/blob/main/examples/README.md)
 
 ### Updating from an earlier version
 
-If you previously used this project, change the dashboard card type to **`custom:ha-room-temp-humidity-card`**. Your sensor assignments and ventilation settings can stay. See the [changelog](CHANGELOG.md) for the full migration details.
+If you previously used this project, change the dashboard card type to **`custom:ha-room-temp-humidity-card`**. Your sensor assignments and ventilation settings can stay. See the [changelog](https://github.com/goto-one/ha-room-temp-humidity-card/blob/main/CHANGELOG.md) for the full migration details.
 
 ### How ventilation advice works
 
@@ -61,7 +63,7 @@ This is a **moisture-reduction indicator**, not a comprehensive assessment of fr
 
 ### Tested on a real Home Assistant installation
 
-On **30 December 2026**, version **1.5.3** was installed through **HACS** on a real Home Assistant instance. The renamed card type `custom:ha-room-temp-humidity-card` loaded successfully, and the card's functionality was tested and confirmed working. This is a practical Home Assistant test, not only an automated test with simulated sensor data.
+The functionality included in **v1.5.4** was verified on **30 December 2026** using **HACS** on a real Home Assistant installation. The card loaded under `custom:ha-room-temp-humidity-card`, and its functions were confirmed working. This release changes documentation and the displayed version only, not the tested functionality.
 
 ### Manual installation
 
@@ -98,11 +100,11 @@ outdoor_temperature_entity: sensor.aussen_temperatur
 outdoor_humidity_entity: sensor.aussen_luftfeuchtigkeit
 ```
 
-[Alle Einstellungen](docs/configuration.md) · [Weitere YAML-Beispiele](examples/README.md) · [Bebilderte deutsche Anleitung](docs/visual-configuration.de.md)
+[Alle Einstellungen](https://github.com/goto-one/ha-room-temp-humidity-card/blob/main/docs/configuration.md) · [Weitere YAML-Beispiele](https://github.com/goto-one/ha-room-temp-humidity-card/blob/main/examples/README.md) · [Bebilderte deutsche Anleitung](https://github.com/goto-one/ha-room-temp-humidity-card/blob/main/docs/visual-configuration.de.md)
 
 ### Umstieg von einer älteren Version
 
-Wenn du bereits eine frühere Version dieses Projekts verwendest, ändere den Kartentyp im Dashboard auf **`custom:ha-room-temp-humidity-card`**. Sensorzuordnungen und Lüftungseinstellungen bleiben bestehen. Weitere Details stehen im [Changelog](CHANGELOG.md).
+Wenn du bereits eine frühere Version dieses Projekts verwendest, ändere den Kartentyp im Dashboard auf **`custom:ha-room-temp-humidity-card`**. Sensorzuordnungen und Lüftungseinstellungen bleiben bestehen. Weitere Details stehen im [Changelog](https://github.com/goto-one/ha-room-temp-humidity-card/blob/main/CHANGELOG.md).
 
 ### So funktioniert die Lüftungsempfehlung
 
@@ -112,7 +114,7 @@ Das ist eine **Orientierung zum Entfeuchtungspotenzial**, keine vollständige Be
 
 ### Auf einem echten Home Assistant getestet
 
-Am **30. Dezember 2026** wurde Version **1.5.3** über **HACS** auf einer echten Home-Assistant-Installation installiert. Der neue Kartentyp `custom:ha-room-temp-humidity-card` wurde erfolgreich geladen und die Funktionen der Karte wurden geprüft und als funktionsfähig bestätigt. Dies ist ein Praxistest und nicht nur ein automatisierter Test mit simulierten Sensordaten.
+Die in **v1.5.4** enthaltene Funktionalität wurde am **30. Dezember 2026** auf einer echten Home-Assistant-Installation mit **HACS** geprüft. Die Karte wurde unter `custom:ha-room-temp-humidity-card` geladen und ihre Funktionen wurden als funktionsfähig bestätigt. Diese Version aktualisiert lediglich Dokumentation und Versionsanzeige, nicht die getestete Funktionalität.
 
 ### Manuelle Installation
 
@@ -120,4 +122,4 @@ Ohne HACS die Datei `ha-room-temp-humidity-card.js` aus den [Releases](https://g
 
 ## Support and project information
 
-[GitHub Issues](https://github.com/goto-one/ha-room-temp-humidity-card/issues) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [MIT License](LICENSE)
+[GitHub Issues](https://github.com/goto-one/ha-room-temp-humidity-card/issues) · [Changelog](https://github.com/goto-one/ha-room-temp-humidity-card/blob/main/CHANGELOG.md) · [Contributing](https://github.com/goto-one/ha-room-temp-humidity-card/blob/main/CONTRIBUTING.md) · [MIT License](https://github.com/goto-one/ha-room-temp-humidity-card/blob/main/LICENSE)

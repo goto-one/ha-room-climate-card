@@ -1,32 +1,17 @@
-# Real Home Assistant smoke test for v1.5.3
+# Real Home Assistant test checklist
 
-This is a manual gate before publishing, not a claim that the test is completed. Automated Chromium tests only emulate HA state and UI pickers.
+Use this checklist for a release candidate or a new HACS update on a real Home Assistant instance. Automated browser tests simulate Home Assistant states; they do not replace a real installation test.
 
-1. Back up the dashboard YAML, current Lovelace resource entries and your HACS custom-repository configuration.
-2. Prefer a separate HA test instance. Otherwise create a new dashboard on your real instance.
-3. Copy the candidate `ha-room-temp-humidity-card.js` to `/config/www/ha-room-temp-humidity-card-153-test.js`.
-4. Add `/local/ha-room-temp-humidity-card-153-test.js?v=153` as a JavaScript module under Settings > Dashboards > Resources. The unique new tag can coexist with the old resource during this short test.
-5. Create a card with real sensor IDs:
+1. Back up your dashboard configuration and any manually configured JavaScript resources.
+2. Install or update **Room Temp & Humidity Card** through HACS using `https://github.com/goto-one/ha-room-temp-humidity-card` if it is not yet listed in the official catalog. Do not load multiple versions of the same JavaScript resource simultaneously.
+3. Reload the dashboard and verify that `type: custom:ha-room-temp-humidity-card` loads without errors.
+4. Check live indoor temperature and humidity, configured threshold and humidity color, room icon, sensor detail tap actions, and the optional absolute humidity display.
+5. With valid outdoor readings, check ventilation advice and how it responds to changed measurements; check unknown readings too.
+6. Open the visual editor, change a harmless display option, save, reopen, and confirm the setting persists. Check both light and dark Home Assistant themes if available.
+7. Inspect browser console errors if something fails. Record the Home Assistant version, card version, test date, installation method, and any issues.
 
-   ```yaml
-   type: custom:ha-room-temp-humidity-card
-   name: Release test
-   language: auto
-   temperature_entity: sensor.your_room_temperature
-   humidity_entity: sensor.your_room_humidity
-   ```
+**Recorded result:** On **30 December 2026**, the author confirmed successful HACS installation and functionality on a real Home Assistant instance. The implementation in **v1.5.4** preserves this tested behavior; no feature or configuration logic was changed for this release. The exact new release package can be checked after publication using the steps above.
 
-6. Verify real temperature/humidity readings, entity taps, icon/color/threshold changes, editor save/reopen, ventilation recommendation (with outdoor sensors) and light/dark themes.
-7. Verify a known older dashboard: duplicate its YAML, change only its `type` and any `temperature_icon_color` field (rename to `room_icon_color`), and ensure values/settings remain intact.
-8. Confirm the new script **does not register** `custom:klima-card`, `custom:room-climate-card` or `custom:goto-one-room-climate-card`. If the older resource is still loaded, it may register those tags independently; test this in a fresh browser context with only the new resource.
-9. If the unrelated `hyperfelixations/room-climate-card` is installed, verify that both cards continue working with their own types.
-10. Check no JavaScript console errors or duplicate resources. Remove the temporary test resource after verification. Do not remove your working HACS installation before successfully testing the new build.
+## Older installations
 
-## Production migration
-
-- Rename the GitHub repository to `goto-one/ha-room-temp-humidity-card` and update the pending HACS catalog PR.
-- Replace all of this project's dashboard type lines with `type: custom:ha-room-temp-humidity-card`. Do not modify the other project's `custom:room-climate-card` dashboards.
-- With a HACS install under the new slug, use `/hacsfiles/ha-room-temp-humidity-card/ha-room-temp-humidity-card.js`; for manual installs use `/local/ha-room-temp-humidity-card.js?v=1.5.3`.
-- Remove the obsolete HACS/manual project resource after the new one is working. HACS may require the renamed custom repository to be removed and re-added under its new URL.
-
-Record the HA version, installation route, test date, live readings, editor save/reopen, HACS resource path, and any issues before pushing the release tag.
+For dashboards configured with older element names, the supported type is `type: custom:ha-room-temp-humidity-card`. The older element names are not registered. If manually installed, use `/local/ha-room-temp-humidity-card.js`; the HACS-managed resource is `/hacsfiles/ha-room-temp-humidity-card/ha-room-temp-humidity-card.js`. Avoid loading two project versions simultaneously.
