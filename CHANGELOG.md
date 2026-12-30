@@ -2,7 +2,7 @@
 
 ## 1.5.3
 
-**Breaking change — real-HA smoke test required before release.**
+**Breaking change — unique card type and JavaScript asset.**
 
 - Rename the project to **ha-room-temp-humidity-card** and the HACS/card-picker display name to **Room Temp & Humidity Card**.
 - Register exactly one card type (`custom:ha-room-temp-humidity-card`) and one editor (`ha-room-temp-humidity-card-editor`). Remove **all** old element aliases, including `klima-card`, `room-climate-card`, and `goto-one-room-climate-card`.
@@ -10,7 +10,7 @@
 - Remove deprecated `temperature_icon_color` configuration support; use `room_icon_color` instead.
 - **Migration required:** existing dashboards using this project must change their `type` line, and update the HACS/manual JS resource. Other settings and humidity calculations remain unchanged.
 - Add strict no-alias and dual-install coexistence tests. Maintain the historical v1.5.0 baseline only for regression testing.
-- Rename the GitHub repository and update the pending HACS catalog submission before tagging. A real HA update smoke test remains a release prerequisite; automated browser tests are not sufficient.
+- The GitHub repository was renamed, and the HACS catalog submission was updated to the new repository slug. On 30 December 2026, the renamed card was installed through HACS on a real Home Assistant instance and its functionality was confirmed working.
 
 ## 1.5.2
 

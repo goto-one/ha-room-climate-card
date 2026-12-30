@@ -49,15 +49,9 @@ outdoor_humidity_entity: sensor.outdoor_humidity
 
 [All configuration options](docs/configuration.md) · [More YAML examples](examples/README.md)
 
-### Updating from previous versions
+### Updating from an earlier version
 
-**Since v1.5.3, the card has one unique type:** `custom:ha-room-temp-humidity-card`.
-
-If you used this project's `custom:klima-card` or `custom:room-climate-card`, change the `type:` line in each affected dashboard card. All other current settings and sensor assignments can stay. If your YAML still contains `temperature_icon_color`, rename it to `room_icon_color`.
-
-**Important:** The separate project `hyperfelixations/room-climate-card` uses `custom:room-climate-card` too. Only migrate cards belonging to **this** project, not the other project's dashboards.
-
-The HACS JavaScript resource is now `/hacsfiles/ha-room-temp-humidity-card/ha-room-temp-humidity-card.js`. Once the new installation works, remove any obsolete resource belonging to the former version of this project. Do not load both versions.
+If you previously used this project, change the dashboard card type to **`custom:ha-room-temp-humidity-card`**. Your sensor assignments and ventilation settings can stay. See the [changelog](CHANGELOG.md) for the full migration details.
 
 ### How ventilation advice works
 
@@ -102,15 +96,9 @@ outdoor_humidity_entity: sensor.aussen_luftfeuchtigkeit
 
 [Alle Einstellungen](docs/configuration.md) · [Weitere YAML-Beispiele](examples/README.md) · [Bebilderte deutsche Anleitung](docs/visual-configuration.de.md)
 
-### Umstieg von älteren Versionen
+### Umstieg von einer älteren Version
 
-**Seit v1.5.3 gibt es nur noch einen Kartentyp:** `custom:ha-room-temp-humidity-card`.
-
-Bei bisherigen Karten **dieses Projekts** mit `custom:klima-card` oder `custom:room-climate-card` einfach die `type:`-Zeile ändern. Sensorzuordnungen und übrige aktuelle Einstellungen bleiben bestehen. Falls `temperature_icon_color` verwendet wird, diesen Schlüssel in `room_icon_color` umbenennen.
-
-**Achtung:** Das separate Projekt `hyperfelixations/room-climate-card` verwendet ebenfalls `custom:room-climate-card`. Dessen Karten bitte **nicht** umstellen.
-
-Die neue HACS-Ressource lautet `/hacsfiles/ha-room-temp-humidity-card/ha-room-temp-humidity-card.js`. Alte Ressourceneinträge unseres bisherigen Projekts erst entfernen, wenn die neue Karte funktioniert. Nicht beide Versionen gleichzeitig laden.
+Wenn du bereits eine frühere Version dieses Projekts verwendest, ändere den Kartentyp im Dashboard auf **`custom:ha-room-temp-humidity-card`**. Sensorzuordnungen und Lüftungseinstellungen bleiben bestehen. Weitere Details stehen im [Changelog](CHANGELOG.md).
 
 ### So funktioniert die Lüftungsempfehlung
 
@@ -122,8 +110,14 @@ Das ist eine **Orientierung zum Entfeuchtungspotenzial**, keine vollständige Be
 
 Ohne HACS die Datei `ha-room-temp-humidity-card.js` aus den [Releases](https://github.com/goto-one/ha-room-temp-humidity-card/releases) nach `/config/www/` kopieren. Unter **Einstellungen → Dashboards → Ressourcen** `/local/ha-room-temp-humidity-card.js` als JavaScript-Modul registrieren und das Dashboard neu laden. Bei einer HACS-Installation keine zweite manuelle Ressource anlegen.
 
-## Support and project information
+### Tested on a real Home Assistant installation
 
-**Verified in Home Assistant:** v1.5.3 was installed through HACS and its card functionality was checked successfully on a real Home Assistant instance on 30 December 2026.
+On **30 December 2026**, version **1.5.3** was installed through **HACS** on a real Home Assistant instance. The renamed card type `custom:ha-room-temp-humidity-card` loaded successfully, and the card's functionality was tested and confirmed working. This is a practical Home Assistant test, not only an automated test with simulated sensor data.
+
+### Auf einem echten Home Assistant getestet
+
+Am **30. Dezember 2026** wurde Version **1.5.3** über **HACS** auf einer echten Home-Assistant-Installation installiert. Der neue Kartentyp `custom:ha-room-temp-humidity-card` wurde erfolgreich geladen und die Funktionen der Karte wurden geprüft und als funktionsfähig bestätigt. Dies ist ein Praxistest und nicht nur ein automatisierter Test mit simulierten Sensordaten.
+
+## Support and project information
 
 [GitHub Issues](https://github.com/goto-one/ha-room-temp-humidity-card/issues) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [MIT License](LICENSE)
