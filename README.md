@@ -59,6 +59,10 @@ When indoor relative humidity reaches the configured threshold (default **60%**)
 
 This is a **moisture-reduction indicator**, not a comprehensive assessment of fresh-air needs, CO₂ or mold risk.
 
+### Tested on a real Home Assistant installation
+
+On **30 December 2026**, version **1.5.3** was installed through **HACS** on a real Home Assistant instance. The renamed card type `custom:ha-room-temp-humidity-card` loaded successfully, and the card's functionality was tested and confirmed working. This is a practical Home Assistant test, not only an automated test with simulated sensor data.
+
 ### Manual installation
 
 If you do not use HACS, download `ha-room-temp-humidity-card.js` from [Releases](https://github.com/goto-one/ha-room-temp-humidity-card/releases), copy it to `/config/www/`, and register `/local/ha-room-temp-humidity-card.js` as a JavaScript module under **Settings → Dashboards → Resources**. Reload the dashboard. Do not register a second manual resource if HACS already manages the card.
@@ -106,17 +110,13 @@ Ab der eingestellten Luftfeuchteschwelle im Raum (Standard **60 %**) vergleicht 
 
 Das ist eine **Orientierung zum Entfeuchtungspotenzial**, keine vollständige Bewertung von Frischluftbedarf, CO₂ oder Schimmelrisiko.
 
-### Manuelle Installation
-
-Ohne HACS die Datei `ha-room-temp-humidity-card.js` aus den [Releases](https://github.com/goto-one/ha-room-temp-humidity-card/releases) nach `/config/www/` kopieren. Unter **Einstellungen → Dashboards → Ressourcen** `/local/ha-room-temp-humidity-card.js` als JavaScript-Modul registrieren und das Dashboard neu laden. Bei einer HACS-Installation keine zweite manuelle Ressource anlegen.
-
-### Tested on a real Home Assistant installation
-
-On **30 December 2026**, version **1.5.3** was installed through **HACS** on a real Home Assistant instance. The renamed card type `custom:ha-room-temp-humidity-card` loaded successfully, and the card's functionality was tested and confirmed working. This is a practical Home Assistant test, not only an automated test with simulated sensor data.
-
 ### Auf einem echten Home Assistant getestet
 
 Am **30. Dezember 2026** wurde Version **1.5.3** über **HACS** auf einer echten Home-Assistant-Installation installiert. Der neue Kartentyp `custom:ha-room-temp-humidity-card` wurde erfolgreich geladen und die Funktionen der Karte wurden geprüft und als funktionsfähig bestätigt. Dies ist ein Praxistest und nicht nur ein automatisierter Test mit simulierten Sensordaten.
+
+### Manuelle Installation
+
+Ohne HACS die Datei `ha-room-temp-humidity-card.js` aus den [Releases](https://github.com/goto-one/ha-room-temp-humidity-card/releases) nach `/config/www/` kopieren. Unter **Einstellungen → Dashboards → Ressourcen** `/local/ha-room-temp-humidity-card.js` als JavaScript-Modul registrieren und das Dashboard neu laden. Bei einer HACS-Installation keine zweite manuelle Ressource anlegen.
 
 ## Support and project information
 
