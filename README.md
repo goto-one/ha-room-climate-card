@@ -88,7 +88,11 @@ All sensor entity IDs, humidity thresholds, room names and ventilation settings 
 
 **Resource filename also changes.** HACS uses `/hacsfiles/ha-room-temp-humidity-card/ha-room-temp-humidity-card.js` after the repository is renamed and installed under its new slug. If Home Assistant still has the old JavaScript resource registered, remove that old resource and make sure only the new one loads; in a manual installation switch to `/local/ha-room-temp-humidity-card.js?v=1.5.3`. Back up your dashboard and resources first.
 
-The repository must be renamed on GitHub to `goto-one/ha-room-temp-humidity-card`. Before releasing, update the pending HACS catalog PR to the new repository slug; GitHub redirects alone do not update the requested catalog entry.
+The repository has been renamed to [`goto-one/ha-room-temp-humidity-card`](https://github.com/goto-one/ha-room-temp-humidity-card), and the existing [HACS catalog pull request #17063](https://github.com/hacs/default/pull/17063) has been updated to the new repository slug. Catalog approval is still pending.
+
+### Verified in a real Home Assistant installation (30 December 2026)
+
+Version **1.5.3** was installed through **HACS** on a running Home Assistant instance after the project rename. A dashboard card using `type: custom:ha-room-temp-humidity-card` loaded successfully, and the maintainer confirmed that the card functions worked in practice. This is a real-world installation and functionality smoke test; it does not claim that every possible migration path or configuration was exercised.
 
 ### How ventilation advice works
 
@@ -167,7 +171,11 @@ Entitäten, Feuchteschwellen, Raumnamen und Lüftungseinstellungen bleiben unver
 
 **Auch die JavaScript-Ressource wird umbenannt:** Nach Umbenennung und Neuinstallation unter dem neuen Repositorynamen lautet sie `/hacsfiles/ha-room-temp-humidity-card/ha-room-temp-humidity-card.js`; bei manueller Installation `/local/ha-room-temp-humidity-card.js?v=1.5.3`. Alte Ressourceneinträge nach erfolgreicher Installation entfernen. Vorher Dashboards und Ressourcen sichern.
 
-Das GitHub-Repository muss auf `goto-one/ha-room-temp-humidity-card` umbenannt werden. Im noch offenen HACS-Katalog-PR den Repositoryeintrag ebenfalls ändern; die GitHub-Weiterleitung aktualisiert die PR nicht.
+Das Repository wurde in [`goto-one/ha-room-temp-humidity-card`](https://github.com/goto-one/ha-room-temp-humidity-card) umbenannt. Der bestehende [HACS-Pull-Request #17063](https://github.com/hacs/default/pull/17063) enthält bereits den neuen Repositorynamen; die Freigabe durch die Maintainer steht noch aus.
+
+### In Home Assistant praktisch getestet (30. Dezember 2026)
+
+Die Version **1.5.3** wurde nach der Umbenennung über **HACS** in einer laufenden Home-Assistant-Installation installiert. Eine Dashboard-Karte mit `type: custom:ha-room-temp-humidity-card` wurde erfolgreich angezeigt; der Maintainer hat bestätigt, dass die Kartenfunktionen in der Praxis funktionieren. Das bestätigt die Installation und den Funktionstest, ist aber keine Aussage darüber, dass jeder denkbare Migrationsweg oder jede Konfiguration getestet wurde.
 
 ### Lüftungsbewertung
 
@@ -179,6 +187,6 @@ Die Berechnung ist eine vereinfachte Einschätzung des Entfeuchtungspotenzials u
 
 Version 1.5.3 introduces a clean, distinct namespace and filename with no runtime aliases. All calculations, colors, the visual editor and seven supported languages are retained. The immutable v1.5.0 reference in the test fixtures is used only for regression testing, never packaged as the HACS runtime asset.
 
-Run the [real HA smoke-test checklist](docs/HA_SMOKE_TEST.md) **before tagging** v1.5.3. The automated test suite runs against simulated HA states and is not a substitute for confirming the upgrade on a real installation. Edit `src/`, not the built asset. See [architecture](docs/ARCHITECTURE.md), [coding style](docs/CODING_STYLE.md), [contributing](CONTRIBUTING.md) and [release process](docs/RELEASING.md).
+A real Home Assistant installation and functionality check was completed for **v1.5.3 via HACS** on 30 December 2026 (documented above). The automated test suite additionally checks simulated Home Assistant states; it does not replace testing other devices or installation paths. The [real HA smoke-test checklist](docs/HA_SMOKE_TEST.md) remains available for future releases. Edit `src/`, not the built asset. See [architecture](docs/ARCHITECTURE.md), [coding style](docs/CODING_STYLE.md), [contributing](CONTRIBUTING.md) and [release process](docs/RELEASING.md).
 
 [MIT License](LICENSE) · [Changelog](CHANGELOG.md)
