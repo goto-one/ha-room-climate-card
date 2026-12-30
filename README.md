@@ -53,7 +53,19 @@ outdoor_humidity_entity: sensor.outdoor_humidity
 
 ### Updating from an earlier version
 
-If you previously used this project, change the dashboard card type to **`custom:ha-room-temp-humidity-card`**. Your sensor assignments and ventilation settings can stay. See the [changelog](https://github.com/goto-one/ha-room-temp-humidity-card/blob/main/CHANGELOG.md) for the full migration details.
+**Breaking change:** The old card type has been replaced. If your dashboard previously used this card type:
+
+```yaml
+type: custom:klima-card
+```
+
+change it to:
+
+```yaml
+type: custom:ha-room-temp-humidity-card
+```
+
+The former type is shown **for migration only**; it is no longer registered by the card. Your existing sensor assignments and ventilation settings can stay unchanged. See the [changelog](https://github.com/goto-one/ha-room-temp-humidity-card/blob/main/CHANGELOG.md) for the full migration details.
 
 ### How ventilation advice works
 
@@ -104,7 +116,19 @@ outdoor_humidity_entity: sensor.aussen_luftfeuchtigkeit
 
 ### Umstieg von einer älteren Version
 
-Wenn du bereits eine frühere Version dieses Projekts verwendest, ändere den Kartentyp im Dashboard auf **`custom:ha-room-temp-humidity-card`**. Sensorzuordnungen und Lüftungseinstellungen bleiben bestehen. Weitere Details stehen im [Changelog](https://github.com/goto-one/ha-room-temp-humidity-card/blob/main/CHANGELOG.md).
+**Wichtige Umstellung:** Der bisherige Kartentyp wurde ersetzt. Wenn in deinem Dashboard noch dieser alte Typ steht:
+
+```yaml
+type: custom:klima-card
+```
+
+ändere ihn auf:
+
+```yaml
+type: custom:ha-room-temp-humidity-card
+```
+
+Der alte Typ ist hier **nur zur Migration dokumentiert** und wird nicht mehr von der Card registriert. Sensorzuordnungen und Lüftungseinstellungen bleiben bestehen. Weitere Details stehen im [Changelog](https://github.com/goto-one/ha-room-temp-humidity-card/blob/main/CHANGELOG.md).
 
 ### So funktioniert die Lüftungsempfehlung
 

@@ -53,7 +53,11 @@ class UniqueElementTests(unittest.TestCase):
         self.assertNotIn('A real HA update test is still required.', readme)
         self.assertNotIn('The repository must be renamed', readme)
         self.assertNotIn('Before releasing, update the pending HACS catalog PR', readme)
-        self.assertNotIn('type: custom:klima-card', readme)
+        # Legacy names must be mentioned in migration guidance, but never registered.
+        for heading in ('### Updating from an earlier version', '### Umstieg von einer älteren Version'):
+            migration = readme.split(heading, 1)[1].split('\n### ', 1)[0]
+            self.assertIn('type: custom:klima-card', migration)
+            self.assertIn('type: custom:ha-room-temp-humidity-card', migration)
         self.assertNotIn('type: custom:room-climate-card', readme)
 
     def test_old_names_not_in_production_assets(self):
