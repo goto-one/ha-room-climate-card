@@ -1,6 +1,6 @@
 // Native HA entity and icon pickers when already loaded; standalone fallbacks otherwise.
 // The fallback keeps the editor independent of private HA frontend imports.
-class RoomClimateCardEditor extends HTMLElement
+class RoomTempHumidityCardEditor extends HTMLElement
 {
 
 	//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -30,7 +30,7 @@ class RoomClimateCardEditor extends HTMLElement
 	// Function:     setConfig
 	// Date:         2026-12-23
 	// Return Value: void
-	// Comments:     Receive saved configuration while preserving legacy type identifiers.
+	// Comments:     Receive saved settings with the unique registered card type.
 	//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 	setConfig(oConfig)
 	{

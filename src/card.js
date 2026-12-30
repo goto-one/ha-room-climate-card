@@ -13,7 +13,7 @@ function moreInfo(oHost, sEntityId)
 	oHost.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: sEntityId }, bubbles: true, composed: true }));
 }
 
-class RoomClimateCard extends HTMLElement
+class RoomTempHumidityCard extends HTMLElement
 {
 
 	//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -66,7 +66,7 @@ class RoomClimateCard extends HTMLElement
 	{
 		if (!oConfig || typeof oConfig !== 'object')
 		{
-			throw new Error('Room Climate Card: ' + translate(resolveLanguage(null, this._hass), 'Ungültige Konfiguration'));
+			throw new Error('Room Temp & Humidity Card: ' + translate(resolveLanguage(null, this._hass), 'Ungültige Konfiguration'));
 		}
 		this._rawConfig = { ...oConfig };
 		this._config = configWithDefaults(oConfig);

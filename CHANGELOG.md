@@ -1,4 +1,16 @@
-# Room Climate Card – Changelog
+# Room Temp & Humidity Card – Changelog
+
+## 1.5.3
+
+**Breaking change — real-HA smoke test required before release.**
+
+- Rename the project to **ha-room-temp-humidity-card** and the HACS/card-picker display name to **Room Temp & Humidity Card**.
+- Register exactly one card type (`custom:ha-room-temp-humidity-card`) and one editor (`ha-room-temp-humidity-card-editor`). Remove **all** old element aliases, including `klima-card`, `room-climate-card`, and `goto-one-room-climate-card`.
+- Rename the downloadable HACS asset to `ha-room-temp-humidity-card.js`; align builds, release workflows, documentation and examples.
+- Remove deprecated `temperature_icon_color` configuration support; use `room_icon_color` instead.
+- **Migration required:** existing dashboards using this project must change their `type` line, and update the HACS/manual JS resource. Other settings and humidity calculations remain unchanged.
+- Add strict no-alias and dual-install coexistence tests. Maintain the historical v1.5.0 baseline only for regression testing.
+- Rename the GitHub repository and update the pending HACS catalog submission before tagging. A real HA update smoke test remains a release prerequisite; automated browser tests are not sufficient.
 
 ## 1.5.2
 
@@ -6,7 +18,7 @@
 - Reject missing, unused or duplicate translation keys, blank variants, placeholder mismatches, and unresolved dynamic translation calls at build time.
 - Add isolated negative regression tests to CI and release validation and expand browser checks for both card aliases and both picker implementations in every supported language.
 - Update bilingual installation, architecture, development and release documentation. Apply the localization quality checks learned from the Heating Curve Monitor Card HACS review.
-- Preserve all 102 existing source messages, calculations, styles, templates, configuration keys, HACS metadata and the `klima-card.js` resource filename. The only runtime change is the displayed version.
+- Preserve all 102 existing source messages, calculations, styles, templates, configuration keys, HACS metadata and the `ha-room-temp-humidity-card.js` resource filename. The only runtime change is the displayed version.
 
 ## 1.5.1
 
@@ -27,10 +39,10 @@
 
 ## 1.4.2
 
-- Renamed the project and card picker entry to Room Climate Card.
+- Renamed the project and card picker entry to Room Temp & Humidity Card.
 - New recommended YAML type: `custom:room-climate-card`.
 - Existing `custom:klima-card` configurations remain supported, including visual editor changes.
-- Kept `klima-card.js` and all existing configuration keys unchanged for resource and HACS update compatibility.
+- Kept `ha-room-temp-humidity-card.js` and all existing configuration keys unchanged for resource and HACS update compatibility.
 - Updated bilingual documentation, repository links and screenshot references.
 - No changes to humidity calculations, ventilation thresholds or card appearance.
 

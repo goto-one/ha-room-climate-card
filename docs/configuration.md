@@ -6,11 +6,13 @@ All options are editable in the visual editor. The table describes the persisted
 
 Alle Optionen lassen sich im Editor einstellen. In YAML Farben mit `#` in Anführungszeichen setzen. Die Feuchteberechnung verwendet intern °C; absolute Feuchte und Mindestdifferenz werden in g/m³ angegeben.
 
+**v1.5.3 migration / Migration:** All previously used type names for this project must be updated to `type: custom:ha-room-temp-humidity-card`. Old aliases are not registered. Also update the JavaScript resource filename and path as explained in the README. / Alle bisherigen Kartentypen dieses Projekts und die JS-Ressource müssen umgestellt werden.
+
 ## Room, language and sensors / Raum, Sprache und Sensoren
 
 | Key | Default | Description / Bedeutung |
 | --- | --- | --- |
-| `type` | `custom:room-climate-card` | Card type; `custom:klima-card` still supported / alter Typ bleibt verwendbar |
+| `type` | `custom:ha-room-temp-humidity-card` | Unique supported card type / einziger Kartentyp |
 | `name` | Localized `Klima` | Room name / Raumname |
 | `language` | `auto` | `auto`, `de`, `en`, `fr`, `es`, `it`, `nl`, `pl`; unsupported languages fall back to English / Rückfall auf Englisch |
 | `temperature_entity` | empty | Indoor temperature / Innentemperatur |
@@ -75,7 +77,6 @@ The highest reached step wins. Gradient points must be strictly increasing; inva
 | `room_icon_color` | `#ffa500` | Room icon color / Raum-Icon-Farbe |
 | `humidity_icon` | `mdi:water-percent` | Humidity icon / Feuchte-Icon |
 | `humidity_icon_color` | `#00bfff` | Humidity icon color / Feuchte-Icon-Farbe |
-| `temperature_icon_color` | legacy fallback | Supported when `room_icon_color` is absent / bisherige Iconfarbe als Rückfall |
 
 ## Appearance / Darstellung
 

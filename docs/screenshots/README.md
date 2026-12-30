@@ -1,4 +1,4 @@
-# Room Climate Card screenshots
+# Room Temp & Humidity Card screenshots
 
 ## Real Home Assistant dashboard (provided by the author)
 
@@ -10,9 +10,9 @@
 
 ![Optional absolute humidity display](dashboard-absolute-humidity.webp)
 
-The two bathroom images show the same readings with separate configured appearance colors. The older dashboard examples predate v1.5.1.
+The two bathroom images show the same readings with separate configured appearance colors. The real-dashboard images were made with an older release; their visual appearance is illustrative. New installations use the renamed project and card type.
 
-## Visual editor (v1.5.1 test environment)
+## Visual editor (v1.5.3 test environment)
 
 The following screenshots show the real card code in a local Chromium fixture with simulated sensor states and stubbed HA pickers/icons. They are illustrative, not screenshots from a live Home Assistant instance.
 

@@ -20,7 +20,7 @@ def main():
     expected = {
         'README.md': f'**Version {current}**',
         'CHANGELOG.md': f'## {current}\n',
-        'docs/RELEASE_NOTES.md': f'# Room Climate Card v{current}\n',
+        'docs/RELEASE_NOTES.md': f'# Room Temp & Humidity Card v{current}\n',
     }
     for name, marker in expected.items():
         if marker not in (ROOT / name).read_text(encoding='utf-8'):

@@ -1,13 +1,17 @@
-# Room Climate Card v1.5.2
+# Room Temp & Humidity Card v1.5.3
 
-A maintenance and localization quality release, without new features or changes to the moisture calculations and dashboard appearance.
+Breaking change: a clean project namespace without runtime aliases.
 
-- Source-level localization checks for all 102 messages in seven languages: JavaScript calls, HTML editor text and attributes, localized defaults and icon presets.
-- Build validation rejects missing, unused or duplicate keys, blank variants, placeholder mismatches and unresolved dynamic key expressions outside the validated forwarding paths.
-- Negative localization regression tests run in both CI and the tagged release workflow.
-- Expanded Chromium checks for the modern and legacy cards and their editors, covering all seven languages with simulated native and fallback pickers.
-- Bilingual HACS installation guidance, updated coding style and development documentation.
+- New GitHub repository: `goto-one/ha-room-temp-humidity-card`.
+- New HACS display name: **Room Temp & Humidity Card**.
+- New dashboard type: `custom:ha-room-temp-humidity-card`.
+- New editor: `ha-room-temp-humidity-card-editor`.
+- New JS release asset: `ha-room-temp-humidity-card.js`.
+- Old types (`custom:klima-card`, `custom:room-climate-card`, `custom:goto-one-room-climate-card`) are **not** registered.
+- The former `temperature_icon_color` fallback is removed; use `room_icon_color`.
+- Temperature, relative humidity, ventilation calculation, visual appearance, configuration editor and all seven languages remain available.
+- Extra tests ensure safe coexistence with `hyperfelixations/room-climate-card`.
 
-This applies the translation-coverage lesson from Frenck's review of the related Heating Curve Monitor Card.
+**Migration:** Change `type:` in every dashboard using this project and replace the old JavaScript resource with the new file/path. Back up the dashboard configuration first. Do not change any dashboards belonging to the unrelated `hyperfelixations` card.
 
-**Compatibility:** existing `custom:room-climate-card` and `custom:klima-card` dashboards remain supported. All translations, calculations, configuration keys, styles and templates are unchanged. The resource/release filename is still `klima-card.js`; no migration or new sensor is required.
+Before tagging, update the existing HACS PR to point to the renamed repository and run the [manual real Home Assistant smoke test](HA_SMOKE_TEST.md). Do not claim real HA verification until it is performed.

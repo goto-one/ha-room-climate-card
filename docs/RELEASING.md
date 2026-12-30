@@ -1,17 +1,18 @@
-# Releasing Room Climate Card
+# Releasing Room Temp & Humidity Card
 
-The existing runtime filename `klima-card.js` and HACS metadata must be preserved. Only release tested commits. Do not retag an existing public version.
+The sole production asset is `ha-room-temp-humidity-card.js`; no obsolete JavaScript asset, card element, editor or aliases may be published. Never retag an existing public version.
 
-1. Update `VERSION` in `src/constants.js`, version markers in README, `CHANGELOG.md` and `docs/RELEASE_NOTES.md`. Update version-specific tests if appropriate.
-2. Run `python tools/build.py`, `python tools/build.py --check` and the tests in [CONTRIBUTING.md](../CONTRIBUTING.md).
-3. Commit and push to `main`. Wait until **Tests** and **HACS Validation** pass on the intended commit. Test the build in HA (for example via a separate test environment).
-4. Create and push a tag for that exact checked commit. Example for the current version:
+1. Rename the GitHub repository in Settings > General to `ha-room-temp-humidity-card`. Confirm the URL is `https://github.com/goto-one/ha-room-temp-humidity-card`. Check the repository default branch remains `main`.
+2. In the pending `hacs/default` catalog PR, change the existing entry from `goto-one/ha-room-climate-card` to `goto-one/ha-room-temp-humidity-card`, leaving exactly one alphabetically sorted entry. Do not submit a duplicate repository.
+3. Before releasing, back up your HA dashboard and complete the [real HA smoke test](HA_SMOKE_TEST.md), including the **type**, **JS resource filename**, visual editor, sensors, styling and both themes.
+4. Build and verify with the commands in [CONTRIBUTING.md](../CONTRIBUTING.md). Commit and push to `main`. Confirm **Tests** and **HACS Validation** are green on the intended commit.
+5. Tag that exact checked commit (example):
 
    ```sh
-   git push origin HEAD:refs/tags/v1.5.2
+   git push origin HEAD:refs/tags/v1.5.3
    ```
 
-5. The tag starts **Tests**, **HACS Validation** and **Publish tagged HACS release**. The publishing workflow independently checks the tag, generated build, engine tests, translation regression tests and browser tests and attaches `klima-card.js` to a GitHub Release using `docs/RELEASE_NOTES.md`.
-6. Confirm all tag workflows are green, the release is public and the JS asset is attached. Upgrade via HACS and verify a real dashboard, saved configuration and editor version.
+6. The release workflow checks version, build, Node tests, translation tests and Chromium tests, and publishes **ha-room-temp-humidity-card.js**. Verify the actual GitHub Release asset.
+7. In HACS, update or re-add the renamed custom repository if needed, use the new JS resource URL, update the dashboard YAML `type:` and hard-reload the browser. Confirm v1.5.3 in the visual editor.
 
-Documentation-only updates do not need a new tag. For official catalog submission, verify the current HACS publishing instructions, ensure the repository is public with issues enabled, an appropriate license, screenshots and a green HACS action without ignores, and submit the catalog PR after a new successful release. Do not request reviewers manually. Until the catalog PR is merged, describe the card as installable via a custom HACS repository.
+Do not claim the manual HA smoke test has passed until it has actually been run.

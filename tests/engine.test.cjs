@@ -2,7 +2,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 global.CSS = { supports: (_property, value) => typeof value === 'string' && /^(#[0-9a-f]{6}|red|transparent)$/i.test(value) };
-const engine = require('../klima-card.js');
+const engine = require('../ha-room-temp-humidity-card.js');
 
 test('Absolute humidity: 20 C and 50% is approximately 8.62 g/m3', () =>
 {
@@ -54,11 +54,15 @@ test('Config normalization does not mutate user settings or defaults', () =>
 	assert.deepEqual(original,before);
 	assert.equal(engine.configWithDefaults({}).humidity_levels.length,5);
 });
-test('Old icon color alias and old card type are preserved', () =>
+test('Only the new unique card type is used; deprecated aliases are ignored', () =>
 {
-	assert.equal(engine.configType('custom:klima-card'),'custom:klima-card');
-	assert.equal(engine.configWithDefaults({temperature_icon_color:'#123456'}).room_icon_color,'#123456');
-	assert.equal(engine.configWithDefaults({temperature_icon_color:'#123456',room_icon_color:'#abcdef'}).room_icon_color,'#abcdef');
+	assert.equal(engine.configType(), 'custom:ha-room-temp-humidity-card');
+	assert.equal(engine.configType('custom:klima-card'), 'custom:ha-room-temp-humidity-card');
+	assert.equal(engine.configType('custom:room-climate-card'), 'custom:ha-room-temp-humidity-card');
+	assert.equal(engine.configWithDefaults({}).type, 'custom:ha-room-temp-humidity-card');
+	assert.equal(engine.configWithDefaults({type:'custom:klima-card'}).type, 'custom:ha-room-temp-humidity-card');
+	assert.equal(engine.configWithDefaults({room_icon_color:'#abcdef'}).room_icon_color, '#abcdef');
+	assert.equal(engine.configWithDefaults({temperature_icon_color:'#123456'}).room_icon_color, '#ffa500');
 });
 test('Auto language uses HA locale; explicit texts remain intact', () =>
 {

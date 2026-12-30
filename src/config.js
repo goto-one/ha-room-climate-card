@@ -2,13 +2,12 @@
 // Function:     configWithDefaults
 // Date:         2026-12-23
 // Return Value: Object
-// Comments:     Normalize incoming configuration without mutating saved values or legacy keys.
+// Comments:     Normalize incoming configuration without mutating saved values.
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 function configWithDefaults(oInputConfig = {})
 {
-	const oConfig = { ...DEFAULTS, ...oInputConfig };
-	// Preserve all v1.0.0 icon colors; room_icon_color wins when explicitly set.
-	oConfig.room_icon_color = validColor(oInputConfig.room_icon_color ?? oInputConfig.temperature_icon_color, DEFAULTS.room_icon_color);
+	const oConfig = { ...DEFAULTS, ...oInputConfig, type: DEFAULTS.type };
+	oConfig.room_icon_color = validColor(oConfig.room_icon_color, DEFAULTS.room_icon_color);
 	oConfig.humidity_icon_color = validColor(oConfig.humidity_icon_color, DEFAULTS.humidity_icon_color);
 	oConfig.room_icon = validIcon(oConfig.room_icon, DEFAULTS.room_icon);
 	oConfig.humidity_icon = validIcon(oConfig.humidity_icon, DEFAULTS.humidity_icon);

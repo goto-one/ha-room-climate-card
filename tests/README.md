@@ -1,9 +1,10 @@
 # Tests
 
-- `engine.test.cjs`: ten targeted checks for calculation, invalid inputs, units, thresholds and configuration.
-- `reference.test.cjs`: 1,080 captured cases from the original v1.5.0 distribution, covering translations, configuration, colors, sensors and moisture calculations. The fixture records the original asset SHA-256. Do not regenerate these expected values from the new code to hide regressions.
-- `fixtures/klima-card-v1.5.0.js`: original immutable browser reference, never part of the production build.
-- `test_translations.py`: isolated positive/negative source coverage tests, including keys missing from all languages, editor HTML labels and accessibility attributes, icon presets, defaults, placeholders and unresolved dynamic expressions.
-- `browser_test.py`: real Chromium with simulated HA states and stubbed HA pickers. Run with `--baseline tests/fixtures/klima-card-v1.5.0.js` for the full rendering and editor comparison, including screenshots. The editor version header is deliberately not included in the old-control equality comparison. All seven languages, both card/editor aliases and both simulated picker implementations are also checked for static editor text, dynamic labels, default messages and preserved configuration.
+- `engine.test.cjs`: direct calculation, sensor and configuration checks.
+- `reference.test.cjs`: immutable v1.5.0 numerical and localized reference values. Only the documented new `type` and the removed deprecated `temperature_icon_color` fallback differ.
+- `fixtures/baseline-v1.5.0.js`: archived v1.5.0 code for **test comparison only**, never included in the HACS runtime build.
+- `test_element_names.py`: guards the one-card/one-editor namespace, HACS asset filename, examples, documentation and absence of old aliases.
+- `test_translations.py`: checks translation coverage, keys, editor labels and accessibility attributes.
+- `browser_test.py`: real Chromium with simulated HA states, verifying functional results, all seven languages, card/editor integration, other HACS card coexistence in either resource loading order, and rendering equivalence to the v1.5.0 baseline.
 
-See [CONTRIBUTING.md](../CONTRIBUTING.md) for commands. Set `CHROMIUM_EXECUTABLE` if you need to use a locally installed Chromium instead of the Playwright browser. `--artifacts` can save illustrative screenshots to a temporary directory. These tests are not a replacement for a real Home Assistant installation test.
+Use the instructions in [CONTRIBUTING.md](../CONTRIBUTING.md). The optional `--artifacts` option writes preview screenshots to a temporary folder. Tests do not replace the required practical Home Assistant upgrade test.

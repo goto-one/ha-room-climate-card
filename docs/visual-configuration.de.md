@@ -1,4 +1,4 @@
-# Room Climate Card einrichten
+# Room Temp & Humidity Card einrichten
 
 [English](visual-configuration.md) · [Startseite](../README.md) · [YAML-Referenz](configuration.md)
 
@@ -6,7 +6,7 @@ Die Card liest ausschließlich vorhandene HA-Entitäten. Für jeden Raum kann ei
 
 ## 1. Karte hinzufügen und Innensensoren wählen
 
-Die Installation ist in der [README](../README.md) beschrieben. Dashboard bearbeiten, **Room Climate Card** hinzufügen und den Konfigurationseditor öffnen. Oben werden Kartenname und Versionsnummer angezeigt. Neue Karten verwenden `custom:room-climate-card`; bestehende `custom:klima-card`-Karten funktionieren weiterhin.
+Die Installation ist in der [README](../README.md) beschrieben. Dashboard bearbeiten, **Room Temp & Humidity Card** hinzufügen und den Editor öffnen. Ab v1.5.3 ist ausschließlich `custom:ha-room-temp-humidity-card` gültig; bisherige Karten müssen ihren `type`-Eintrag einmalig ändern. Auch die JS-Ressource hat einen neuen Dateinamen.
 
 ![Kopfzeile des Editors](screenshots/editor-header.png)
 
@@ -73,7 +73,7 @@ Ein passendes Raum-Icon aus den Vorschlägen auswählen (Wohnen, Bad, Küche, B�
 In eine manuelle Dashboard-Karte einfügen oder die gleichen Werte im visuellen Editor einstellen. Alle `sensor.*`-IDs durch vorhandene Entitäten ersetzen. Dieses YAML gehört nicht in die `configuration.yaml`.
 
 ```yaml
-type: custom:room-climate-card
+type: custom:ha-room-temp-humidity-card
 name: Bad
 language: de
 temperature_entity: sensor.bad_temperatur
@@ -97,7 +97,7 @@ humidity_gradient_end: 80
 
 | Problem | Lösung |
 | --- | --- |
-| Karte fehlt | In HACS nach Room Climate Card suchen; falls nicht gelistet, das benutzerdefinierte Repository als Dashboard hinzufügen. Browser neu laden und prüfen, ob `klima-card.js` genau einmal als Ressource registriert ist. |
+| Karte fehlt | In HACS nach Room Temp & Humidity Card suchen; falls nicht gelistet, das benutzerdefinierte Repository als Dashboard hinzufügen. Browser neu laden und prüfen, ob `ha-room-temp-humidity-card.js` genau einmal als Ressource registriert ist. |
 | Temperatur oder Luftfeuchte fehlt | Entitäts-ID, numerischen Zustand und Einheit unter Entwicklerwerkzeuge → Zustände prüfen. |
 | Lüftungsstatus unbekannt | Ab der Raumfeuchteschwelle müssen alle vier Sensorwerte gültig sein; relative Luftfeuchte in Prozent. |
 | Unerwartete Lüftungsempfehlung | Absolute Feuchte innen/außen, Schwelle und Mindestdifferenz vergleichen. Die Balkenfarbe steuert die Empfehlung nicht. |

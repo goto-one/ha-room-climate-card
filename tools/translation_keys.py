@@ -1,4 +1,4 @@
-"""Validate the finite translation sources of Room Climate Card.
+"""Validate the finite translation sources of Room Temp & Humidity Card.
 
 The shared lexical scanner follows this repository's JavaScript conventions;
 it is not a general JavaScript parser. Dynamic forwarding is accepted only at
@@ -119,7 +119,7 @@ def tokens(source):
 # The editor deliberately preserves language endonyms and the product name.
 # Numeric sample values and missing-data markers do not need translations.
 EDITOR_INVARIANTS = frozenset({
-    'Room Climate Card', 'Deutsch', 'English', 'Français', 'Español',
+    'Room Temp & Humidity Card', 'Deutsch', 'English', 'Français', 'Español',
     'Italiano', 'Nederlands', 'Polski', '0 %', '100 %', '22.4 °C',
 })
 CARD_INVARIANTS = frozenset({'–', '– %'})

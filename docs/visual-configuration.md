@@ -1,4 +1,4 @@
-# Configure Room Climate Card
+# Configure Room Temp & Humidity Card
 
 [Deutsch](visual-configuration.de.md) · [Home](../README.md) · [YAML reference](configuration.md)
 
@@ -6,7 +6,7 @@ The card is read-only. You can create one card per room using the same outdoor s
 
 ## 1. Add the card and choose the indoor sensors
 
-Install the card as described in the [README](../README.md). Edit a dashboard, add **Room Climate Card**, and open the configuration tab. The name and installed version appear at the top. New cards use `custom:room-climate-card`; existing `custom:klima-card` cards continue to work.
+Install the card as described in the [README](../README.md). Edit a dashboard, add **Room Temp & Humidity Card**, and open the configuration editor. Starting with v1.5.3 the only registered type is `custom:ha-room-temp-humidity-card`. Update old dashboard `type` entries and replace the previous JS resource.
 
 ![Editor header](screenshots/editor-header.png)
 
@@ -73,7 +73,7 @@ Choose a preset (living room, bedroom, bathroom, kitchen, office and others) or 
 Use the visual editor or paste the following into a manual dashboard card. Replace every `sensor.*` entity ID with one from your installation. This YAML is a dashboard card, not part of `configuration.yaml`.
 
 ```yaml
-type: custom:room-climate-card
+type: custom:ha-room-temp-humidity-card
 name: Bathroom
 language: auto
 temperature_entity: sensor.bathroom_temperature
@@ -97,7 +97,7 @@ humidity_gradient_end: 80
 
 | Problem | Check |
 | --- | --- |
-| Card not found | Search HACS for Room Climate Card; if not listed, add the custom repository as Dashboard. Reload the browser and verify only one `klima-card.js` resource is registered. |
+| Card not found | Search HACS for Room Temp & Humidity Card; if not listed, add the custom repository as Dashboard. Reload the browser and verify only one `ha-room-temp-humidity-card.js` resource is registered. |
 | Missing temperature or humidity | Verify the entity ID, numeric state and unit in HA Developer tools → States. |
 | Unknown ventilation status | Above the RH threshold, all four sensor readings must be valid; outdoor relative humidity must be a percentage. |
 | Unexpected recommendation | Compare the absolute humidity readings, indoor RH threshold and minimum difference. The bar color does not control the recommendation. |

@@ -1,12 +1,9 @@
-const VERSION = '1.5.2';
+const VERSION = '1.5.3';
 
-const CARD_TYPE = 'room-climate-card';
+// Single project-owned element namespace; no aliases are registered.
+const CARD_TYPE = 'ha-room-temp-humidity-card';
 
-const LEGACY_CARD_TYPE = 'klima-card';
-
-const EDITOR_TYPE = 'room-climate-card-editor';
-
-const LEGACY_EDITOR_TYPE = 'klima-card-editor';
+const EDITOR_TYPE = 'ha-room-temp-humidity-card-editor';
 
 const DEFAULT_LEVELS = Object.freeze([
 	{ from: 50, color: '#228b22' },

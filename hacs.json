@@ -1,5 +1,5 @@
 {
-  "name": "Room Climate Card",
-  "filename": "klima-card.js",
+  "name": "Room Temp & Humidity Card",
+  "filename": "ha-room-temp-humidity-card.js",
   "render_readme": true
 }

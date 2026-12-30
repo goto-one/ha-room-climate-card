@@ -1,4 +1,4 @@
-type: custom:room-climate-card
+type: custom:ha-room-temp-humidity-card
 name: Office
 language: auto
 temperature_entity: sensor.office_temperature

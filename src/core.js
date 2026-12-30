@@ -2,10 +2,9 @@
 // Function:     configType
 // Date:         2026-12-23
 // Return Value: string
-// Comments:     Normalize the configured type while retaining the legacy card alias.
+// Comments:     Always use the single registered card type.
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-// Keep the historical script filename, configuration keys and CSS variables for compatibility.
-const configType = (sType) => sType === `custom:${LEGACY_CARD_TYPE}` ? `custom:${LEGACY_CARD_TYPE}` : `custom:${CARD_TYPE}`;
+const configType = () => `custom:${CARD_TYPE}`;
 
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 // Function:     cloneLevels

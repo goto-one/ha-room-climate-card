@@ -1,6 +1,6 @@
 # Architecture
 
-Room Climate Card is a standalone Home Assistant frontend custom element. The generated `klima-card.js` is the only runtime file; it contains the styles, HTML and translations, without runtime imports or external services. The build uses Python's standard library to assemble a deterministic private JavaScript scope. Source fragments share that scope intentionally so HACS can distribute a single file and older resource URLs remain valid.
+Room Temp & Humidity Card is a standalone Home Assistant frontend custom element. The generated `ha-room-temp-humidity-card.js` is the only runtime file; it contains the styles, HTML and translations, without runtime imports or external services. The build uses Python's standard library to assemble a deterministic private JavaScript scope. Source fragments share that scope intentionally so HACS can distribute a single file; older resource URLs are not kept.
 
 ## Source map
 
@@ -8,7 +8,7 @@ Room Climate Card is a standalone Home Assistant frontend custom element. The ge
 | --- | --- |
 | `src/constants.js` | Version, configuration defaults, registered types and supported languages |
 | `src/core.js` | Common validation and numeric utilities |
-| `src/config.js` | Configuration normalization and legacy keys |
+| `src/config.js` | Configuration normalization with the single type |
 | `src/sensors.js` | HA state lookup, temperature unit conversion, relative humidity validation |
 | `src/ventilation.js` | Absolute humidity and moisture advice |
 | `src/colors.js` | Fixed thresholds, gradient stops and interpolation |
@@ -20,7 +20,7 @@ Room Climate Card is a standalone Home Assistant frontend custom element. The ge
 | `src/editor-previews.js` | Live gradient, appearance and icon previews |
 | `src/editor-events.js` | Editor input, reset and event handling |
 | `src/templates/`, `src/styles/` | Card and editor markup and CSS |
-| `src/register.js` | Modern and legacy custom element registration |
+| `src/register.js` | Single card and editor registration |
 | `src/node-exports.js` | Pure-function exports for Node tests only |
 | `tools/translation_keys.py` | Build-time validation of actual translation call sites, template text and finite message registries |
 
@@ -39,9 +39,11 @@ absolute_humidity = 216.7 * e_sat * (RH / 100) / (273.15 + T)
 
 Result: g/m³. Invalid inputs (nonfinite, temperature outside -80 to +80 °C, RH outside 0–100%) return null. Celsius, Fahrenheit and Kelvin are converted for calculation; display units stay unchanged. `getVentilation` first checks the indoor RH threshold, then compares the two absolute humidity values with a strict `>` comparison against `minimum_difference`. Below the threshold the result is `no`, even if outdoor data is missing. At or above the threshold, missing required data yields `unknown`. Humidity coloring is independent of this decision. The absolute humidity comparison is a simplified moisture assessment, not a full psychrometric or air-quality model.
 
-## Compatibility and regression testing
+## Namespace and regression testing
 
-Keep `klima-card.js`, `custom:room-climate-card`, `custom:klima-card`, their editors, all persisted keys and the legacy `temperature_icon_color` fallback. New picker entries use the modern type. Keep a single installed resource. The v1.5.0 distribution is retained only in `tests/fixtures/` for the rendering comparison; it is excluded from the build. Numerical, translation and configuration results captured from that baseline are stored in `tests/reference-v1.5.0.json`. A browser fixture compares the rendered card and editor properties using simulated HA states, and compares light/dark card screenshots in the same browser. Only the editor version header is a planned UI change. Real HA testing remains necessary because the local fixture stubs HA controls.
+The production release registers only `custom:ha-room-temp-humidity-card` and `ha-room-temp-humidity-card-editor`, distributed in `ha-room-temp-humidity-card.js`. All former element names and the deprecated `temperature_icon_color` option are removed. A one-time dashboard `type` and JS resource migration is required. The unrelated `hyperfelixations/room-climate-card` owns its original name and must not be overwritten.
+
+The historical v1.5.0 distribution exists only under `tests/fixtures/baseline-v1.5.0.js` for browser comparisons; it is **not** distributed by HACS. The immutable numerical fixture in `tests/reference-v1.5.0.json` verifies unchanged calculations. Differences are explicitly limited to the renamed `type` and the removed deprecated icon-color fallback. Browser tests compare rendered card/editor properties and images across the same simulated states. Real HA testing remains required prior to tagging because those fixtures are not a full HA environment.
 
 ## Translation coverage
 

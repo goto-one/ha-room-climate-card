@@ -1,0 +1,56 @@
+#!/usr/bin/env python3
+"""Guard the sole runtime namespace and all published installation references."""
+from pathlib import Path
+import json
+import re
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+CARD = 'ha-room-temp-humidity-card'
+EDITOR = 'ha-room-temp-humidity-card-editor'
+ASSET = f'{CARD}.js'
+
+
+class UniqueElementTests(unittest.TestCase):
+    def test_only_one_card_and_one_editor(self):
+        source = (ROOT / 'src/constants.js').read_text(encoding='utf-8')
+        register = (ROOT / 'src/register.js').read_text(encoding='utf-8')
+        self.assertIn(f"const CARD_TYPE = '{CARD}';", source)
+        self.assertIn(f"const EDITOR_TYPE = '{EDITOR}';", source)
+        self.assertNotIn('LEGACY_', source + register)
+        self.assertEqual(register.count('customElements.define('), 2)
+        self.assertNotIn('klima-card', register)
+        self.assertNotIn('room-climate-card', register)
+
+    def test_manifest_build_and_picker_agree(self):
+        manifest = json.loads((ROOT / 'hacs.json').read_text(encoding='utf-8'))
+        self.assertEqual(manifest['name'], 'Room Temp & Humidity Card')
+        self.assertEqual(manifest['filename'], ASSET)
+        self.assertTrue((ROOT / ASSET).is_file())
+        self.assertFalse((ROOT / 'klima-card.js').exists())
+        register = (ROOT / 'src/register.js').read_text(encoding='utf-8')
+        self.assertIn("name: 'Room Temp & Humidity Card'", register)
+
+    def test_example_types(self):
+        for path in (ROOT / 'examples').glob('*.yaml'):
+            with self.subTest(path=path.name):
+                self.assertRegex(path.read_text(encoding='utf-8'), rf'(?m)^type:\s+custom:{CARD}$')
+
+    def test_documented_breaking_migration(self):
+        readme = (ROOT / 'README.md').read_text(encoding='utf-8')
+        self.assertIn('type: custom:ha-room-temp-humidity-card', readme)
+        self.assertIn('type: custom:klima-card', readme)  # Migration only, not registered.
+        self.assertIn('type: custom:room-climate-card', readme)  # Migration only.
+        self.assertIn('Einmalige Migration', readme)
+        self.assertIn('Breaking change', readme)
+        self.assertNotIn('A real HA update test is still required.', readme)
+
+    def test_old_names_not_in_production_assets(self):
+        asset = (ROOT / ASSET).read_text(encoding='utf-8')
+        for old in ('goto-one-room-climate-card', 'klima-card-editor', "'klima-card'", "'room-climate-card'", 'RoomClimateCard'):
+            with self.subTest(old=old):
+                self.assertNotIn(old, asset)
+
+
+if __name__ == '__main__':
+    unittest.main()

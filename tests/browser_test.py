@@ -13,7 +13,7 @@ from html.parser import HTMLParser
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSET = ROOT / 'klima-card.js'
+ASSET = ROOT / 'ha-room-temp-humidity-card.js'
 EXPECTED_VERSION = 'v' + re.search(r"^const VERSION = '([^']+)';$", (ROOT / 'src/constants.js').read_text(encoding='utf-8'), re.MULTILINE).group(1)
 COUNT = 0
 
@@ -46,12 +46,14 @@ SETUP = '''(native) => {
       'sensor.outside_humidity':{state:outRH,attributes:{unit_of_measurement:'%',friendly_name:'Outdoor humidity',device_class:'humidity'}},
       'sensor.other':{state:'5',attributes:{unit_of_measurement:'W',friendly_name:'Other'}},
     }});
-    window.baseConfig={type:'custom:room-climate-card',name:'Living room',temperature_entity:'sensor.room_temp',humidity_entity:'sensor.room_humidity',outdoor_temperature_entity:'sensor.outside_temp',outdoor_humidity_entity:'sensor.outside_humidity',show_absolute_humidity:true,humidity_color_mode:'gradient'};
-    window.mount=(config={},hass=makeHass(),type='room-climate-card')=>{
+    window.cardType = window.__isBaseline ? 'room-climate-card' : 'ha-room-temp-humidity-card';
+    window.editorType = window.__isBaseline ? 'room-climate-card-editor' : 'ha-room-temp-humidity-card-editor';
+    window.baseConfig={type:`custom:${window.cardType}`,name:'Living room',temperature_entity:'sensor.room_temp',humidity_entity:'sensor.room_humidity',outdoor_temperature_entity:'sensor.outside_temp',outdoor_humidity_entity:'sensor.outside_humidity',show_absolute_humidity:true,humidity_color_mode:'gradient'};
+    window.mount=(config={},hass=makeHass(),type=window.cardType)=>{
         const card=document.createElement(type); document.querySelector('#cards').replaceChildren(card);
         card.setConfig({...baseConfig,...config}); card.hass=hass; return card;
     };
-    window.mountEditor=(config={},hass=makeHass(),type='room-climate-card-editor')=>{
+    window.mountEditor=(config={},hass=makeHass(),type=window.editorType)=>{
         const editor=document.createElement(type); document.querySelector('#editor').replaceChildren(editor);
         window.events=[];editor.addEventListener('config-changed',event=>events.push(structuredClone(event.detail.config)));
         editor.setConfig({...baseConfig,...config});editor.hass=hass;return editor;
@@ -90,6 +92,7 @@ def make_page(browser, asset, native=False, errors=None, requests=None):
     if requests is not None:
         page.on('request', lambda r: requests.append(r.url) if r.url.startswith(('http://','https://')) else None)
     page.set_content(HTML)
+    page.evaluate('(isBaseline) => { window.__isBaseline = isBaseline; }', asset.name == 'baseline-v1.5.0.js')
     page.evaluate(SETUP, native)
     page.add_script_tag(path=str(asset))
     return page
@@ -114,7 +117,7 @@ class EditorTemplateText(HTMLParser):
 
 
 def check_localization(page, native=False):
-    """Exercise all languages on both aliases, including real language switches."""
+    """Exercise every language using the one supported card type and editor."""
     messages = json.loads((ROOT / 'src/translations.json').read_text(encoding='utf-8'))
     parser = EditorTemplateText()
     parser.feed((ROOT / 'src/templates/editor.html').read_text(encoding='utf-8'))
@@ -141,7 +144,7 @@ def check_localization(page, native=False):
             'missing': tr('{value} (nicht in der Liste)', value='sensor.missing'),
             'temperature': tr('Temperatur'),
         }
-        for card_type in ('room-climate-card', 'klima-card'):
+        for card_type in ('ha-room-temp-humidity-card',):
             expected['type'] = card_type
             expected['native'] = native
             result = page.evaluate("""args=>{
@@ -183,10 +186,27 @@ def run(browser, baseline=None, artifacts=None):
     errors, requests = [], []
     page = make_page(browser, ASSET, errors=errors, requests=requests)
     ev = page.evaluate
-    check(ev("['room-climate-card','klima-card','room-climate-card-editor','klima-card-editor'].every(name=>!!customElements.get(name))"), 'Both card and editor aliases registered')
-    check(ev("customElements.get('room-climate-card').getStubConfig().type === 'custom:room-climate-card' && customElements.get('klima-card').getStubConfig().type === 'custom:klima-card'"), 'New and legacy stub types')
+    check(ev("['ha-room-temp-humidity-card','ha-room-temp-humidity-card-editor'].every(name=>!!customElements.get(name))"), 'Card and editor use their unique names')
+    check(ev("customElements.get('ha-room-temp-humidity-card').getStubConfig().type === 'custom:ha-room-temp-humidity-card'"), 'New card stub uses the canonical type')
+    check(ev("!customElements.get('klima-card') && !customElements.get('klima-card-editor')"), 'Old project names are not registered')
     page.add_script_tag(path=str(ASSET))
-    check(ev("window.customCards.filter(c=>c.type==='room-climate-card').length===1"), 'Duplicate resource registration does not duplicate card picker')
+    check(ev("window.customCards.filter(c=>c.type==='ha-room-temp-humidity-card').length===1"), 'Duplicate resource registration does not duplicate card picker')
+    check(ev("!customElements.get('room-climate-card') && !customElements.get('room-climate-card-editor')"), 'Conflicting unprefixed card/editor elements are not registered')
+    check(ev("window.customCards.some(c=>c.type==='ha-room-temp-humidity-card' && c.name==='Room Temp & Humidity Card')"), 'Card picker shows distinct project name')
+    check(ev("customElements.get('ha-room-temp-humidity-card').getConfigElement().localName==='ha-room-temp-humidity-card-editor'"), 'Unique editor element bound to primary card')
+    # Simulate another installed HACS card claiming the old tag in a separate page.
+    conflict = browser.new_page()
+    conflict.set_content(HTML)
+    conflict.evaluate("() => {class OtherRoomClimateCard extends HTMLElement{};class OtherRoomClimateEditor extends HTMLElement{};window.ForeignCard=OtherRoomClimateCard;window.ForeignEditor=OtherRoomClimateEditor;customElements.define('room-climate-card',OtherRoomClimateCard);customElements.define('room-climate-card-editor',OtherRoomClimateEditor)}")
+    conflict.add_script_tag(path=str(ASSET))
+    check(conflict.evaluate("() => customElements.get('room-climate-card')===ForeignCard && customElements.get('room-climate-card-editor')===ForeignEditor && !!customElements.get('ha-room-temp-humidity-card') && !!customElements.get('ha-room-temp-humidity-card-editor') && !customElements.get('klima-card') && !customElements.get('klima-card-editor')"), 'Other HACS room-climate-card can load first')
+    conflict.close()
+    reverse = browser.new_page()
+    reverse.set_content(HTML)
+    reverse.add_script_tag(path=str(ASSET))
+    reverse.evaluate("() => {class OtherRoomClimateCard extends HTMLElement{};class OtherRoomClimateEditor extends HTMLElement{};customElements.define('room-climate-card',OtherRoomClimateCard);customElements.define('room-climate-card-editor',OtherRoomClimateEditor)}")
+    check(reverse.evaluate("() => !!customElements.get('room-climate-card') && !!customElements.get('room-climate-card-editor') && !!customElements.get('ha-room-temp-humidity-card') && !!customElements.get('ha-room-temp-humidity-card-editor')"), 'Other HACS room-climate-card can load second')
+    reverse.close()
     check(ev("snapshot(mount()).ventilation==='Lüften empfohlen'"), 'Dry outdoor air at high indoor RH recommends ventilation')
     check(ev("snapshot(mount({},makeHass('de','54','unavailable'))).ventilation==='Lüften nicht notwendig'"), 'Low humidity short-circuits missing outdoor sensor')
     check(ev("snapshot(mount({},makeHass('de','60','unavailable'))).ventilation==='Status unbekannt'"), 'At threshold missing data gives unknown')
@@ -195,7 +215,7 @@ def run(browser, baseline=None, artifacts=None):
     check(ev("snapshot(mount({},makeHass('de','55','30','68','5','°F'))).temperature==='68 °F'"), 'Fahrenheit display preserved')
     check(ev("snapshot(mount({show_ventilation:false})).ventHidden && snapshot(mount({show_ventilation:false})).absHidden"), 'Optional ventilation hides both lines')
     check(ev("snapshot(mount({show_absolute_humidity:false})).absHidden && snapshot(mount({show_absolute_humidity:true})).cardSize===3"), 'Absolute humidity and dashboard grid size')
-    check(ev("snapshot(mount({type:'custom:klima-card',temperature_icon_color:'#123456',room_icon:'mdi:sofa'},makeHass(),'klima-card')).roomIcon==='mdi:sofa'"), 'Legacy card type and room icon')
+    check(ev("snapshot(mount({type:'custom:ha-room-temp-humidity-card',room_icon_color:'#123456',room_icon:'mdi:sofa'})).roomIcon==='mdi:sofa'"), 'Configured room icon and color')
     check(ev("(()=>{const c=mount({background_opacity:0});const color=getComputedStyle(c.shadowRoot.querySelector('ha-card')).backgroundColor;return color==='transparent'||color==='rgba(0, 0, 0, 0)'})()"), 'Transparent card background independent of CSS serialization')
     check(ev("(()=>{const c=snapshot(mount({background_color:'#112233',background_opacity:50,border_color:'#445566',border_opacity:50,border_width:2,border_radius:8,show_shadow:false}));return c.background==='rgba(17, 34, 51, 0.5)'&&c.borderWidth==='2px'&&c.radius==='8px'&&c.shadow==='none'})()"), 'Custom appearance applies')
     check(ev("(()=>{const c=mount();const root=c.shadowRoot;let ids=[];c.addEventListener('hass-more-info',e=>ids.push(e.detail.entityId));root.querySelector('.top').click();root.querySelector('.humidity-button').click();return ids.join(',')==='sensor.room_temp,sensor.room_humidity'})()"), 'Entity buttons emit native more-info events')
@@ -219,7 +239,7 @@ def run(browser, baseline=None, artifacts=None):
     check(ev("(()=>{const e=mountEditor({});change(e,'background_opacity','55','input');if(events.length!==0||e.shadowRoot.querySelector('[data-opacity=background_opacity]').textContent!=='55 %')return false;change(e,'background_opacity','55');return events.at(-1).background_opacity===55})()"), 'Opacity drag only updates preview until committed')
     check(ev("(()=>{const e=mountEditor({background_opacity:75,border_width:2});e.shadowRoot.querySelector('.reset-appearance').click();return events.at(-1).background_opacity===0&&events.at(-1).border_width===0})()"), 'Reset appearance')
     check(ev("(()=>{const e=mountEditor({});e.shadowRoot.querySelector('[data-icon-value=\"mdi:sofa\"]').click();return events.at(-1).room_icon==='mdi:sofa'})()"), 'Icon presets update selection')
-    check(ev("(()=>{const e=mountEditor({type:'custom:klima-card'},makeHass(),'klima-card-editor');change(e,'name','Legacy');return events.at(-1).type==='custom:klima-card'})()"), 'Legacy editor preserves YAML type')
+    check(ev("(()=>{const e=mountEditor({type:'custom:ha-room-temp-humidity-card'},makeHass());change(e,'name','Study');return events.at(-1).type==='custom:ha-room-temp-humidity-card'})()"), 'Editor emits canonical YAML type')
     native = make_page(browser, ASSET, native=True, errors=errors, requests=requests)
     check(native.evaluate("(()=>{const e=mountEditor({});let p=e.shadowRoot.querySelector('ha-entity-picker');return !!p&&p.value==='sensor.room_temp'&&p.hass.states['sensor.room_temp'].state==='20'})()"), 'Native HA entity picker contract')
     check(native.evaluate("(()=>{const e=mountEditor({});const p=e.shadowRoot.querySelector('ha-entity-picker');p.dispatchEvent(new CustomEvent('value-changed',{detail:{value:'sensor.other'}}));return events.at(-1).temperature_entity==='sensor.other'})()"), 'Native picker change writes selected entity')
@@ -233,7 +253,7 @@ def run(browser, baseline=None, artifacts=None):
         for lang in languages:
             for rh, out_rh, temp, out_temp in [('54','unavailable','20','5'),('65','30','20','5'),('65','95','20','25'),('60','30','20','5'),('unknown','30','20','5')]:
                 cases.append({'lang':lang,'rh':rh,'outRH':out_rh,'temp':temp,'outTemp':out_temp,'config':{}})
-        for config in [{'humidity_color_mode':'steps'}, {'show_ventilation':False}, {'show_absolute_humidity':False}, {'room_icon':'mdi:sofa','humidity_icon':'mdi:water','temperature_icon_color':'#aabbcc'}, {'background_color':'#ffffff','background_opacity':100,'border_width':2,'border_color':'#222222','show_shadow':False,'text_color':'#222222'}, {'humidity_gradient_start':80,'humidity_gradient_middle':60,'humidity_gradient_end':70}, {'minimum_indoor_humidity':0,'minimum_difference':1.5}]:
+        for config in [{'humidity_color_mode':'steps'}, {'show_ventilation':False}, {'show_absolute_humidity':False}, {'room_icon':'mdi:sofa','humidity_icon':'mdi:water','room_icon_color':'#aabbcc'}, {'background_color':'#ffffff','background_opacity':100,'border_width':2,'border_color':'#222222','show_shadow':False,'text_color':'#222222'}, {'humidity_gradient_start':80,'humidity_gradient_middle':60,'humidity_gradient_end':70}, {'minimum_indoor_humidity':0,'minimum_difference':1.5}]:
             cases.append({'lang':'de','rh':'65','outRH':'30','temp':'20','outTemp':'5','config':config})
         expr="item=>snapshot(mount(item.config,makeHass(item.lang,item.rh,item.outRH,item.temp,item.outTemp)))"
         for i, case in enumerate(cases):
@@ -258,8 +278,8 @@ def run(browser, baseline=None, artifacts=None):
             page.locator('#cards').screenshot(path=str(artifacts/f'preview-{mode}.png'),animations='disabled')
         ev("()=>{document.body.classList.remove('light');mountEditor({humidity_color_mode:'gradient'},makeHass('en'));}")
         for idx,name in enumerate(['sensors','ventilation','humidity-colors','appearance','icons']):
-            page.locator('room-climate-card-editor').locator('fieldset').nth(idx).screenshot(path=str(artifacts/f'editor-{name}.png'),animations='disabled')
-        page.locator('room-climate-card-editor').locator('.editor-header').screenshot(path=str(artifacts/'editor-header.png'),animations='disabled')
+            page.locator('ha-room-temp-humidity-card-editor').locator('fieldset').nth(idx).screenshot(path=str(artifacts/f'editor-{name}.png'),animations='disabled')
+        page.locator('ha-room-temp-humidity-card-editor').locator('.editor-header').screenshot(path=str(artifacts/'editor-header.png'),animations='disabled')
     check(not errors, f'No JavaScript runtime errors ({errors})')
     check(not requests, f'No external HTTP requests ({requests})')
     native.close();page.close()

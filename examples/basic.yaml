@@ -1,4 +1,4 @@
-type: custom:room-climate-card
+type: custom:ha-room-temp-humidity-card
 name: Living room
 language: auto
 temperature_entity: sensor.living_room_temperature
